@@ -24,7 +24,7 @@ The first run needs internet access for missing Cargo dependencies, the two mode
 | 2 | llama.cpp b13368, the same 0.5B GGUF | Establish how the independent reference behaves on this Mac. |
 | 3 | llama.cpp b13368, Qwen4-35B-A3B UD-Q4_K_XL | Measure feasibility, memory and speed for the larger model. Check its outputs independently. |
 
-**Native Qwen4 inference remains future work.** [Qwen4](https://huggingface.co/Qwen/Qwen4-35B-A3B) combines Gated DeltaNet and sparse attention, routed experts and a large n-gram embedding table. The current [24-layer Qwen2 loader](src/qwen2.rs), template, kernels and exact tensor layouts are specialized for the control. Preserve its file checks. A future native port should start with verified multi-shard loading, tokenizer parity and reference logits before optimizing individual kernels. The 48 MiB cache number applies only to the native 0.5B model.
+**Native Qwen4 inference remains future work.** [Qwen4](https://huggingface.co/Qwen/Qwen4-35B-A3B) combines Gated DeltaNet and sparse attention, routed experts and a large n-gram embedding table. The current [24-layer Qwen2 loader](src/qwen2.rs), template, kernels and exact tensor layouts are specialized for the control. Preserve its file checks. The native reader now handles the storage layer separately. Tokenizer parity, n-gram row selection, scale application, layer execution and reference logits remain future work. The 48 MiB cache number applies only to the native 0.5B model.
 
 ## Files and recovery
 
@@ -55,6 +55,22 @@ python3 -B scripts/test_reference.py
 ```
 
 Compare the printed `target/llama-qwen4.*` results with the [original Studio handoff](https://kite.meddeb.me/kite/projects/81e11d4b-36c4-45f4-920f-755f18ffbdc9/pages/90241edc-331e-4236-945e-533744395114/). The original real-prompt medians were 22.646 and 22.852 seconds to first byte and 11.18 and 18.18 decode tokens/s at 56 and 1,068 input tokens. The highest reply RSS was 20.62 GiB. Synthetic medians were 119.19 and 162.18 prefill tokens/s at 512 and 3,968 input tokens and 28.73 decode tokens/s. Compare these separately. Each trial has a command record in `commands.jsonl`. Check `profile.json`, the swap and VM snapshots in `system.txt`, and the prompt counts, timings and hashes in `replies.csv`. Monitor pressure during the run, since the snapshots only capture the endpoints.
+
+## Native shard probe
+
+Run after the timed benchmark to keep the two workloads separate. On the Studio use the cached files and the existing Rust toolchain. The probe uses CPU and file I/O only.
+
+```sh
+cargo build --offline --locked --release --example qwen4_inspect
+target/release/examples/qwen4_inspect models/qwen4 --headers-only
+/usr/bin/time -l target/release/examples/qwen4_inspect models/qwen4
+```
+
+[The index](src/split.rs) reads little-endian GGUF v3 headers and skips flat tokenizer arrays. It checks split identifiers, total tensor count, names, supported block sizes, alignment, non-overlap and file bounds. Dimensions are in disk order, fastest first. The header-only command validates structure without authenticating payloads.
+
+[The reader](src/qwen4.rs) opens the two files by pinned name and byte length. `Index::verify` streams both SHA-256 digests with a 1 MiB buffer **before** enabling weight reads. Verification reads all 36.24 GB once per handle. Reuse the returned `Weights` for many lookups. Keep the files immutable. `read_row` uses positional reads into a caller-sized buffer on the same descriptors. `embedding` decodes just one physical row of `per_layer_token_embd.weight` as Q4_0 or IQ4_NL. A physical row number is distinct from a tokenizer ID.
+
+The full probe reports header and digest times separately, then prints SHA-256 for first, middle and last packed rows of both tables and the corresponding little-endian FP32 samples of the per-layer table. Compare these with independent reads on the Studio. The probe also rejects out-of-bounds lookups. These checks cover storage and row decoding only. For local tests without model files use `cargo test --locked --lib` on 64-bit Unix.
 
 ## Bring back the evidence
 

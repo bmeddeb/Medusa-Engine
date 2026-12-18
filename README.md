@@ -22,7 +22,7 @@ The [cold startup experiment](STARTUP.md) adds `metal-startup` on top of `metal-
 
 ## Moving to the Mac Studio
 
-Start with the [Studio handoff](STUDIO.md). It covers the native Medusa-Engine control and a separate llama.cpp Metal reference for Qwen4-35B-A3B. The native engine currently supports only the pinned Qwen2.5 model. Model files, executable tools and local benchmark logs stay outside Git.
+Start with the [Studio handoff](STUDIO.md). It covers the native Medusa-Engine control and a separate llama.cpp Metal reference for Qwen4-35B-A3B. The [native Qwen4 reader](STUDIO.md#native-shard-probe) indexes both GGUF shards and reads individual embedding rows on demand. Text generation still supports only the pinned Qwen2.5 model. Model files, executable tools and local benchmark logs stay outside Git.
 
 ## Run locally
 

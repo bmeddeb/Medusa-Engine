@@ -13,6 +13,10 @@ use tokenizers::Tokenizer;
 
 #[cfg(any(not(feature = "reference"), test))]
 mod qwen2;
+#[cfg(all(unix, target_pointer_width = "64"))]
+pub mod qwen4;
+#[cfg(all(unix, target_pointer_width = "64"))]
+mod split;
 #[cfg(feature = "reference")]
 use candle_transformers::models::quantized_qwen2::ModelWeights as Model;
 #[cfg(not(feature = "reference"))]

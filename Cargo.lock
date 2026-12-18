@@ -838,10 +838,12 @@ name = "medusa-engine"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "byteorder",
  "candle-core",
  "candle-metal-kernels",
  "candle-nn",
  "candle-transformers",
+ "half",
  "objc2-metal",
  "ring",
  "sha2",
