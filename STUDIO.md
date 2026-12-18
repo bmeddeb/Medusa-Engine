@@ -1,0 +1,53 @@
+# Mac Studio handoff
+
+**The Studio run is pending.** Clone [Medusa-Engine](https://github.com/bmeddeb/Medusa-Engine) on the Studio, start the session in that checkout and record results in the [private Kite handoff](https://kite.meddeb.me/kite/projects/81e11d4b-36c4-45f4-920f-755f18ffbdc9/pages/90241edc-331e-4236-945e-533744395114/). The existing [M4 measurements](STARTUP.md) used the Air and Qwen2.5-Coder-0.5B.
+
+## Run on the Studio
+
+Use a native Apple silicon shell, macOS with Xcode Command Line Tools, Rust 1.98 or newer, Cargo and Python 3.9 or newer. Use the local SSD with around 50 GB free for model files, builds, logs and paging. Start with an idle GPU. Check memory pressure in Activity Monitor during the large run and stop if the machine starts swapping heavily.
+
+```sh
+gh repo clone bmeddeb/Medusa-Engine ~/Medusa-Engine
+cd ~/Medusa-Engine
+sh scripts/studio.sh --download
+```
+
+If already cloned, run just the last command from the repository root. The script checks for a Mac Studio with at least 32 GiB. It records the actual chip and OS. It runs one model at a time. The approved Qwen4 download is for the Studio only. It has not been performed on the Air.
+
+The first run needs internet access for missing Cargo dependencies, the two model sets and the verified [llama.cpp Mac archive](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) (17.6 MB). The CLI benchmarks run with networking and subprocess creation denied. When dependencies, tools and weights are cached, run `CARGO_NET_OFFLINE=true sh scripts/studio.sh` for a disconnected rerun.
+
+## What the three runs establish
+
+| Run | Engine and weights | Comparison |
+| --- | --- | --- |
+| 1 | Native Medusa-Engine, Qwen2.5-Coder-0.5B-Instruct Q4_K_M | Compare hardware against the M4 on the same code and model. Check `metal-prefill` vs `metal-startup` and stock Candle parity. |
+| 2 | llama.cpp b13368, the same 0.5B GGUF | Establish how the independent reference behaves on this Mac. |
+| 3 | llama.cpp b13368, Qwen4-35B-A3B UD-Q4_K_XL | Measure feasibility, memory and speed for the larger model. Check its outputs independently. |
+
+**Native Qwen4 inference remains future work.** [Qwen4](https://huggingface.co/Qwen/Qwen4-35B-A3B) combines Gated DeltaNet and sparse attention, routed experts and a large n-gram embedding table. The current [24-layer Qwen2 loader](src/qwen2.rs), template, kernels and exact tensor layouts are specialized for the control. Preserve its file checks. A future native port should start with verified multi-shard loading, tokenizer parity and reference logits before optimizing individual kernels. The 48 MiB cache number applies only to the native 0.5B model.
+
+## Files and recovery
+
+[Model pins](scripts/models.py) include exact revisions, byte counts and SHA-256 digests. Both model sets use Apache-2.0. The control uses the two [Qwen files](README.md#model-data) totaling 498 MB under `models/qwen-coder/`. The [two Unsloth shards](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL) go together in `models/qwen4/`. The 24.72 GB main file and 11.52 GB embedding file total 36.24 GB on disk. Only the text model is needed. Leave the numbering intact and point llama.cpp to the first file.
+
+The [Unsloth guide](https://unsloth.ai/docs/models/qwen4) recommends UD-Q4_K_XL for 32 GB Macs. The runner uses `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU` so the embedding table can be read on demand. Actual residency depends on the prompt and macOS. Verification reads both shards in full before benchmarking, so the filesystem cache may be warm.
+
+To resume a missing or interrupted stage, use the relevant commands below. A model download resumes its own `.part` file. Completed files are checked and never replaced. If verification fails, inspect the indicated file and move it aside before retrying. Running the model script without `--download` verifies local files only.
+
+```sh
+# Native control and the matching llama.cpp reference
+python3 scripts/models.py control --download
+sh scripts/native.sh
+python3 -B scripts/reference.py control --fetch-tools
+
+# Studio only, independent Qwen4 reference
+python3 scripts/models.py qwen4 --download
+python3 -B scripts/reference.py qwen4 --fetch-tools
+```
+
+## Bring back the evidence
+
+- **Native.** Keep the printed `target/native.*` directory. It contains system and revision details, source hashes, scores, fresh-process timings, a separate external first-byte timer, long-context results and a summary. The scratch log is in the printed `target/control.*` directory. The M4 baseline reached first text in 314 ms on 42 tokens and 682 ms on 1,054. The 715 decisions and all measured logits matched the prior FP16 build. Investigate a mismatch on the Studio before comparing speed.
+- **Reference.** Each `target/llama-control.*` or `target/llama-qwen4.*` directory contains system and swap snapshots, sampled outputs, logs, `replies.csv` and `throughput.json`. The [runner](scripts/reference.py) uses FP16 K/V, greedy text generation, thinking off, no speculative decoding and a 4,096-token context for real prompts. It measures three fresh launches per prompt. First byte includes launch and the CLI wrapper. Review the actual text and the first trial separately. The CLI can append an end marker. Hash equality checks repeatability within a model. The tokenizer and token counts can differ across models.
+- **Throughput.** Report medians from three synthetic llama-bench samples for 512 and 3,968 prompt tokens and 128 decode tokens. These are separate tests, independent of first-byte latency. Random token inputs can exercise different experts and disk pages than natural text. Check the logs for Metal and the lazy embedding configuration. Peak RSS, footprint and swap describe different aspects of memory use.
+- **Kite.** Record the commit, chip, OS, available memory, model and backend, first-byte and prompt times, decode rate, memory observations and output checks. Capture the last successful stage and any errors. Report the native and reference runs separately. Leave model data, downloaded executables and raw logs in the ignored local directories. Review paths and content before sharing selected measurements.

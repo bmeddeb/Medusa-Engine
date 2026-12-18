@@ -1,0 +1,11 @@
+/models/
+/target/
+.DS_Store
+
+# Keep local weights and Python caches out of Git even outside models/.
+*.gguf
+*.gguf_file
+*.safetensors
+*.part
+__pycache__/
+.env

@@ -1,0 +1,44 @@
+[package]
+name = "medusa-engine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+publish = false
+description = "Experimental in-process text inference for Medusa"
+
+[features]
+metal-startup = ["metal-prefill", "dep:ring"]
+metal-prefill = ["metal-kv16"]
+metal-kv16 = ["metal-attention"]
+metal-attention = ["metal-vocab"]
+metal-vocab = ["metal-blocks"]
+metal-blocks = ["metal-kquants"]
+metal-kquants = ["metal-gemv"]
+metal-gemv = ["metal", "dep:candle-metal-kernels", "dep:objc2-metal"]
+metal = ["candle-core/metal", "candle-nn/metal", "candle-transformers?/metal"]
+reference = ["dep:candle-transformers"]
+
+[dependencies]
+anyhow = "1"
+candle-core = "=0.11.1"
+candle-metal-kernels = { version = "=0.11.1", optional = true }
+candle-nn = "=0.11.1"
+candle-transformers = { version = "=0.11.1", optional = true }
+objc2-metal = { version = "=0.3.2", optional = true }
+sha2 = "0.10"
+ring = { version = "0.17.14", optional = true, default-features = false }
+tokenizers = { version = "0.23", default-features = false, features = ["fancy-regex"] }
+
+[profile.release]
+strip = "symbols"
+
+[profile.dev]
+debug = 0
+
+[[example]]
+name = "decode"
+required-features = ["metal"]
+
+[[example]]
+name = "context"
+required-features = ["metal"]
