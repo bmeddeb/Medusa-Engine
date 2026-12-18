@@ -93,7 +93,25 @@ The full probe reports header and digest times separately, then prints SHA-256 f
 
 ## Paired SHA-256 benchmark
 
-The first full Studio probe at `c586844` spent 62.203 s verifying 36,239,364,384 bytes. Indexing took 11.300 ms. The process took 62.32 s overall and peaked at 3.53 MiB RSS. This single run covers indexing, verification and sample row reads only. Qwen4 inference and time to first token require a separate test.
+**Use `qwen4-fast-verify` for Studio reader experiments.** It cut median wall time by 52.81 s (83.9%) on the two real Qwen4 shards. The probe ends after indexing, full verification and sample row reads. It measures neither token generation nor first-token latency.
+
+On 18 December 2026 the 36 GiB M5 Max Studio ran [three alternating pairs](benchmarks/qwen4/verification.csv) at `7414bfe` with Rust 1.98.0 on macOS 27.2.1 (26B131). Each process opened 36,239,364,384 bytes of existing data. Networking and shard writes were denied. The OS cache was left intact. The Studio confirmed the native Cargo output path for both builds.
+
+| Median of three launches per build | Serial | Accelerated |
+| --- | ---: | ---: |
+| Wall time through sampled row reads | 62.93 s | 10.12 s |
+| Full SHA-256 verification | 62.825 s | 10.073 s |
+| Header indexing | 6.898 ms | 6.920 ms |
+| Peak process RSS | 3.59 MiB | 3.14 MiB |
+| Peak process footprint | 2.81 MiB | 2.33 MiB |
+
+Median paired speedups were 6.334× for wall time and 6.335× for hashing. Each is the median of three serial-to-accelerated ratios. Dividing the two wall-time medians gives 6.22×. Accelerated wall times ranged from 9.92 to 10.25 s. Pressure stayed normal with zero additional swap-outs. These memory figures cover the reader process only.
+
+[MEDUSA-1](https://kite.meddeb.me/kite/browse/MEDUSA-1/) reports six successful launches. Every launch indexed 912 tensors, verified both pinned file hashes and matched all six packed and three decoded row hashes. Independent parsing and IQ4_NL decoding on the Studio confirmed those nine row hashes. The earlier single observation at `c586844` is excluded from this comparison.
+
+Keep the feature opt-in while [MEDUSA-5](https://kite.meddeb.me/kite/browse/MEDUSA-5/) separates storage effects from hashing and concurrency. Medusa 0.4 can proceed with the existing text-only Qwen2.5 CPU path. [History support](https://kite.meddeb.me/kite/browse/MEDUSA-2/) and [cancellation during prefill](https://kite.meddeb.me/kite/browse/MEDUSA-3/) are the next engine priorities for integration.
+
+### Reproduce the comparison
 
 The default verifier uses `sha2` to read one file at a time in 1 MiB chunks. The opt-in `qwen4-fast-verify` build uses `ring` with one SHA-256 context per file. The calling thread reads the large file while a scoped worker reads the embedding file. Two 256 KiB buffers use 512 KiB in total. Thread stacks, code and OS file caching have separate memory costs. Neither build needs Metal.
 
@@ -117,7 +135,7 @@ Each trial must verify both shards, report the expected architecture and 912 ten
 
 ### M4 Air verification check
 
-On 18 December 2026, a standalone release harness exercised `Index::verify` from `7414bfe` on two **synthetic sparse files** with the same byte counts as the real shards. Each file had a small GGUF header, three fixture rows and a distinct end marker. Python’s `hashlib` independently supplied the expected digests. The Air allocated only 60 KiB on disk for both files, so this tests hashing at full length with minimal storage traffic. The Studio’s actual read throughput still needs measurement.
+On 18 December 2026, a standalone release harness exercised `Index::verify` from `7414bfe` on two **synthetic sparse files** with the same byte counts as the real shards. Each file had a small GGUF header, three fixture rows and a distinct end marker. Python’s `hashlib` independently supplied the expected digests. The Air allocated only 60 KiB on disk for both files, so this tests hashing at full length with minimal storage traffic.
 
 | Median of three runs | Serial | Accelerated |
 | --- | ---: | ---: |
