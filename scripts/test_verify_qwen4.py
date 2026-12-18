@@ -1,9 +1,11 @@
 """Offline tests for the verification benchmark."""
 import csv
 import io
+import json
 import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -32,7 +34,7 @@ class VerifyTest(unittest.TestCase):
                     lines.append(f"row={i} f32_le_sha256={decoded}")
         self.pins.write_text("\n".join(rows))
         self.log = "\n".join(lines + ["    2.20 real   1.20 user  0.56 sys",
-                                    "    10000 maximum resident set size", "    20000 peak memory footprint"])
+                                    "    10000  maximum resident set size", "    20000  peak memory footprint"])
 
     def test_validation(self):
         pins = verify.expected_rows(self.pins)
@@ -47,9 +49,26 @@ class VerifyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify.expected_rows(self.pins)
 
+    @staticmethod
+    def artifact(binary, features):
+        return json.dumps({"reason": "compiler-artifact", "target": {"name": "qwen4_inspect", "kind": ["example"]},
+                           "features": features, "executable": str(binary)})
+
+    def test_rejects_wrong_missing_or_duplicate_executable(self):
+        fast = self.artifact("probe", ["qwen4-fast-verify"])
+        for output in ("", self.artifact("probe", []), fast + "\n" + fast):
+            build = SimpleNamespace(stdout=output)
+            with self.subTest(output=output), patch.object(verify.subprocess, "run", return_value=build):
+                with self.assertRaises(ValueError):
+                    verify.build_probe("fast", {})
+
     def test_alternation_and_binary_isolation(self):
         builds, trials = [], []
         target = Path("external cache").resolve()
+
+        stale = target / "release/examples/qwen4_inspect"
+        stale.parent.mkdir(parents=True)
+        stale.write_text("stale")
 
         def run(args, *, env, check, **kwargs):
             self.assertTrue(check)
@@ -59,9 +78,12 @@ class VerifyTest(unittest.TestCase):
                 for flag in ["--release", "--offline", "--locked", "--no-default-features"]:
                     self.assertIn(flag, args)
                 builds.append("fast" if "qwen4-fast-verify" in args else "baseline")
-                binary = target / "release/examples/qwen4_inspect"
+                self.assertIn("--message-format=json-render-diagnostics", args)
+                binary = target / "aarch64-apple-darwin/release/examples/qwen4_inspect"
                 binary.parent.mkdir(parents=True, exist_ok=True)
                 binary.write_text(builds[-1])
+                features = ["qwen4-fast-verify"] if builds[-1] == "fast" else []
+                return SimpleNamespace(stdout=self.artifact(binary, features))
             else:
                 self.assertEqual(args[:2], ["/usr/bin/time", "-l"])
                 trials.append(args[2].read_text())

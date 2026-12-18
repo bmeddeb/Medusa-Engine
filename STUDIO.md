@@ -87,9 +87,45 @@ target/release/examples/qwen4_inspect models/qwen4 --headers-only
 
 [The index](src/split.rs) reads little-endian GGUF v3 headers and skips flat tokenizer arrays. It checks split identifiers, total tensor count, names, supported block sizes, alignment, non-overlap and file bounds. Dimensions are in disk order, fastest first. The header-only command validates structure without authenticating payloads.
 
-[The reader](src/qwen4.rs) opens the two files by pinned name and byte length. `Index::verify` streams both SHA-256 digests with a 1 MiB buffer **before** enabling weight reads. Verification reads all 36.24 GB once per handle. Reuse the returned `Weights` for many lookups. Keep the files immutable. `read_row` uses positional reads into a caller-sized buffer on the same descriptors. `embedding` decodes just one physical row of `per_layer_token_embd.weight` as Q4_0 or IQ4_NL. A physical row number is distinct from a tokenizer ID.
+[The reader](src/qwen4.rs) opens the two files by pinned name and byte length. `Index::verify` checks both full SHA-256 digests **before** enabling weight reads. Verification reads all 36.24 GB once per handle. Reuse the returned `Weights` for many lookups. Keep the files immutable. `read_row` uses positional reads into a caller-sized buffer on the same descriptors. `embedding` decodes just one physical row of `per_layer_token_embd.weight` as Q4_0 or IQ4_NL. A physical row number is distinct from a tokenizer ID.
 
-The full probe reports header and digest times separately, then prints SHA-256 for first, middle and last packed rows of both tables and the corresponding little-endian FP32 samples of the per-layer table. Compare these with independent reads on the Studio. The probe also rejects out-of-bounds lookups. These checks cover storage and row decoding only. For local tests without model files use `cargo test --locked --lib` on 64-bit Unix.
+The full probe reports header and digest times separately, then prints SHA-256 for first, middle and last packed rows of both tables and the corresponding little-endian FP32 samples of the per-layer table. The probe also rejects out-of-bounds lookups. These checks cover storage and row decoding only. For local tests without model files use `cargo test --locked --lib` on 64-bit Unix.
+
+## Paired SHA-256 benchmark
+
+The first full Studio probe at `c586844` spent 62.203 s verifying 36,239,364,384 bytes. Indexing took 11.300 ms. The process took 62.32 s overall and peaked at 3.53 MiB RSS. This single run covers indexing, verification and sample row reads only. Qwen4 inference and time to first token require a separate test.
+
+The default verifier uses `sha2` to read one file at a time in 1 MiB chunks. The opt-in `qwen4-fast-verify` build uses `ring` with one SHA-256 context per file. The calling thread reads the large file while a scoped worker reads the embedding file. Two 256 KiB buffers use 512 KiB in total. Thread stacks, code and OS file caching have separate memory costs. Neither build needs Metal.
+
+Both paths read every byte in order from each indexed file descriptor. Both require the exact pinned length, EOF and SHA-256 digest for **each** shard. A short read, extra data, digest failure or detected change prevents access to weights. The worker joins and both files pass a second metadata check before the reader returns. There is no digest cache. Metadata checks guard against ordinary edits during verification and row reads. Keep files immutable while open.
+
+Run a single accelerated probe with the Studio’s cached models.
+
+```sh
+cargo run --offline --locked --release --features qwen4-fast-verify --example qwen4_inspect -- models/qwen4
+```
+
+Run the paired comparison from the repository root with the offline Cargo cache available.
+
+```sh
+python3 -B scripts/verify_qwen4.py models/qwen4
+```
+
+The [runner](scripts/verify_qwen4.py) builds both releases offline, checks the feature flags on Cargo’s reported executables and runs three pairs of fresh processes in alternating order. It never downloads models, starts llama.cpp or flushes OS caches. Use `--pairs 4` for equal numbers of launches in each order.
+
+Each trial must verify both shards, report the expected architecture and 912 tensors, and match the [six packed and three decoded row digests](benchmarks/qwen4/rows.csv) independently checked on the Studio. The runner stops on the first failure. Logs and `trials.csv` stay under the printed `target/verify-qwen4.*` directory. Compare the median of paired baseline / fast timings, inspect the first launch separately, and check both peak RSS and peak footprint in bytes. Record swap activity and cache conditions alongside the measurements.
+
+### M4 Air verification check
+
+On 18 December 2026, a standalone release harness exercised `Index::verify` from `7414bfe` on two **synthetic sparse files** with the same byte counts as the real shards. Each file had a small GGUF header, three fixture rows and a distinct end marker. Python’s `hashlib` independently supplied the expected digests. The Air allocated only 60 KiB on disk for both files, so this tests hashing at full length with minimal storage traffic. The Studio’s actual read throughput still needs measurement.
+
+| Median of three runs | Serial | Accelerated |
+| --- | ---: | ---: |
+| Verification | 66.202 s | 9.555 s |
+| Peak RSS | 2.86 MiB | 2.53 MiB |
+| Peak footprint | 2.17 MiB | 1.70 MiB |
+
+The [six Air trials](benchmarks/qwen4/air-sparse.csv) passed both full digest checks and the fixture row checks. Median paired SHA-256 speedup was 6.96×. Each process ran separately under `/usr/bin/time -l`. After the first serial trial the harness was restarted with identical fixture digests to correct its timing parser. These measurements exclude real model I/O, the 912-tensor index and generation.
 
 ## Bring back the evidence
 

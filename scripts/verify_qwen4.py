@@ -1,6 +1,7 @@
 """Compare full Qwen4 verification in fresh processes without flushing OS caches."""
 import argparse
 import csv
+import json
 import math
 import os
 from pathlib import Path
@@ -65,6 +66,25 @@ def parse(log, expected):
     return metrics
 
 
+def build_probe(name, env):
+    # Cargo can use target/<triple>/release even for a native build. The
+    # unqualified path may contain a stale binary from an earlier invocation.
+    feature = "qwen4-fast-verify"
+    flags = [] if name == "baseline" else ["--features", feature]
+    build = subprocess.run(["cargo", "build", "--release", "--locked", "--offline", "--example",
+                            "qwen4_inspect", "--no-default-features", "--message-format=json-render-diagnostics",
+                            *flags], check=True, env=env, stdout=subprocess.PIPE, text=True)
+    artifacts = []
+    for line in build.stdout.splitlines():
+        msg = json.loads(line)
+        if (msg.get("reason") == "compiler-artifact" and msg["target"]["name"] == "qwen4_inspect"
+                and "example" in msg["target"]["kind"] and msg.get("executable")):
+            artifacts.append(msg)
+    if len(artifacts) != 1 or (feature in artifacts[0]["features"]) != (name == "fast"):
+        raise ValueError(f"expected one {name} qwen4_inspect executable from Cargo")
+    return Path(artifacts[0]["executable"])
+
+
 def run(folder, pairs):
     models.require_studio()
     expected = expected_rows(Path("benchmarks/qwen4/rows.csv"))
@@ -79,10 +99,7 @@ def run(folder, pairs):
         writer.writerow(["pair", "order", "variant", *METRICS])
         print("pair,order,variant," + ",".join(METRICS), flush=True)
         for name in VARIANTS:
-            flags = [] if name == "baseline" else ["--features", "qwen4-fast-verify"]
-            subprocess.run(["cargo", "build", "--release", "--locked", "--offline", "--example",
-                            "qwen4_inspect", "--no-default-features", *flags], check=True, env=env)
-            shutil.copy(target / "release/examples/qwen4_inspect", Path(work) / name)
+            shutil.copy(build_probe(name, env), Path(work) / name)
         for pair in range(1, pairs+1):
             order = VARIANTS if pair % 2 else VARIANTS[::-1]
             for pos, name in enumerate(order, 1):
