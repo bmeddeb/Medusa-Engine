@@ -7,6 +7,7 @@ publish = false
 description = "Experimental in-process text inference for Medusa"
 
 [features]
+qwen4-fast-verify = ["dep:ring"]
 metal-startup = ["metal-prefill", "dep:ring"]
 metal-prefill = ["metal-kv16"]
 metal-kv16 = ["metal-attention"]

@@ -125,7 +125,7 @@ fn rejects_missing_inconsistent_and_corrupt_shards() -> Result<()> {
     *bad.last_mut().unwrap() ^= 1;
     fs::write(&path, bad)?;
     let err = f.index()?.verify().err().unwrap();
-    assert!(err.to_string().contains("SHA-256 mismatch"));
+    assert!(format!("{err:#}").contains("SHA-256 mismatch"));
     for (name, total) in [(EMBEDDING, 3), (TOKEN_EMBEDDING, 2)] {
         let mut bytes = part(1, name, total);
         bytes.resize(FIXTURE[1].size, 0);
@@ -178,5 +178,80 @@ fn non_linear_codes_and_half_scale_cover_both_nibbles() -> Result<()> {
     assert!(v[16..].iter().eq(expected.iter().rev()));
     assert!(decode_row(20, &block[1..]).is_err());
     assert!(decode_row(12, &block).is_err());
+    Ok(())
+}
+
+#[test]
+fn streamed_digest_matches_sha2_across_short_reads_and_chunk_boundaries() -> Result<()> {
+    use sha2::{Digest, Sha256};
+    use std::io::{self, Read};
+
+    struct Short<'a>(&'a [u8]);
+    impl Read for Short<'_> {
+        fn read(&mut self, dst: &mut [u8]) -> io::Result<usize> {
+            let n = dst.len().min(4093);
+            self.0.read(&mut dst[..n])
+        }
+    }
+
+    let c = VERIFY_CHUNK;
+    let mut data: Vec<_> = (0..2 * c + 17).map(|i| (i % 251) as u8).collect();
+    let digest = |bytes: &[u8]| format!("{:x}", Sha256::digest(bytes));
+    for n in [0, 1, c - 1, c, c + 1, 2 * c, data.len()] {
+        let bytes = &data[..n];
+        verify_bytes(&mut Short(bytes), n, &digest(bytes))?;
+    }
+
+    // Correct prefix digest, wrong physical length in either direction.
+    let n = 2 * c;
+    let expected = digest(&data[..n]);
+    assert!(verify_bytes(&mut &data[..n], n + 1, &expected).is_err());
+    assert!(verify_bytes(&mut &data[..=n], n, &expected).is_err());
+    let expected = digest(&data);
+    for i in [0, c - 1, c, n, data.len() - 1] {
+        data[i] ^= 1;
+        let err = verify_bytes(&mut &data[..], data.len(), &expected).unwrap_err();
+        assert!(
+            format!("{err:#}").contains("SHA-256 mismatch"),
+            "byte {i}: {err:#}"
+        );
+        data[i] ^= 1;
+    }
+    Ok(())
+}
+
+#[test]
+fn same_size_writes_invalidate_index_and_checked_rows_on_each_shard() -> Result<()> {
+    for (i, tensor) in [TOKEN_EMBEDDING, EMBEDDING].into_iter().enumerate() {
+        let f = Fixture::new()?;
+        let index = f.index()?;
+        let weights = f.index()?.verify()?;
+        let path = f.0.join(FIXTURE[i].name);
+        let file = fs::OpenOptions::new().read(true).write(true).open(path)?;
+        let last = FIXTURE[i].size as u64 - 1;
+        let mut byte = [0];
+        file.read_exact_at(&mut byte, last)?;
+        file.write_all_at(&[byte[0] ^ 1], last)?;
+        // Avoid depending on clock resolution or timing between writes.
+        file.set_modified(std::time::UNIX_EPOCH)?;
+        assert_eq!(file.metadata()?.len(), last + 1);
+
+        let before = index.verify().err().expect("changed index accepted");
+        let after = weights.read_row(tensor, 2, &mut [0; 36]).unwrap_err();
+        for err in [before, after] {
+            let msg = format!("{err:#}");
+            assert!(
+                msg.contains(FIXTURE[i].name) && msg.contains("changed"),
+                "{msg}"
+            );
+        }
+        // A fresh index sees the new timestamps. Only the pinned digest can reject it.
+        let err = f.index()?.verify().err().expect("corrupt shard accepted");
+        let msg = format!("{err:#}");
+        assert!(
+            msg.contains(FIXTURE[i].name) && msg.contains("SHA-256 mismatch"),
+            "{msg}"
+        );
+    }
     Ok(())
 }

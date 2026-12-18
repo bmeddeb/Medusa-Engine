@@ -5,6 +5,7 @@ pub use crate::split::TensorInfo;
 use crate::{Artifact, split};
 use anyhow::{Context, Result, ensure};
 use half::f16;
+#[cfg(not(feature = "qwen4-fast-verify"))]
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
@@ -50,7 +51,51 @@ struct Shard {
     artifact: &'static Artifact,
 }
 
+// Keep the original 1 MiB serial verifier as the comparison. Two concurrent
+// readers each get 256 KiB, leaving headroom for a worker stack and code.
+#[cfg(not(feature = "qwen4-fast-verify"))]
+const VERIFY_CHUNK: usize = 1024 * 1024;
+#[cfg(feature = "qwen4-fast-verify")]
+const VERIFY_CHUNK: usize = 256 * 1024;
+
+fn verify_bytes(reader: &mut impl Read, size: usize, expected: &str) -> Result<()> {
+    use std::fmt::Write;
+
+    #[cfg(not(feature = "qwen4-fast-verify"))]
+    let mut hash = Sha256::new();
+    #[cfg(feature = "qwen4-fast-verify")]
+    let mut hash = ring::digest::Context::new(&ring::digest::SHA256);
+
+    let mut buf = vec![0; VERIFY_CHUNK.min(size)];
+    let mut remaining = size;
+    while remaining > 0 {
+        let n = remaining.min(buf.len());
+        reader.read_exact(&mut buf[..n])?;
+        hash.update(&buf[..n]);
+        remaining -= n;
+    }
+    ensure!(reader.read(&mut [0])? == 0, "unexpected trailing data");
+
+    #[cfg(not(feature = "qwen4-fast-verify"))]
+    let digest = hash.finalize();
+    #[cfg(feature = "qwen4-fast-verify")]
+    let digest = hash.finish();
+    let mut actual = String::with_capacity(64);
+    let bytes: &[u8] = digest.as_ref();
+    for byte in bytes {
+        write!(actual, "{byte:02x}")?;
+    }
+    ensure!(actual == expected, "SHA-256 mismatch");
+    Ok(())
+}
+
 impl Shard {
+    fn verify(&mut self) -> Result<()> {
+        self.file.rewind()?;
+        verify_bytes(&mut self.file, self.artifact.size, self.artifact.sha256)
+            .with_context(|| format!("verifying {}", self.artifact.name))
+    }
+
     fn unchanged(&self) -> Result<()> {
         ensure!(
             stamp(&self.file)? == self.stamp,
@@ -147,24 +192,34 @@ impl Index {
     /// Stream each pinned SHA-256 once. This touches all file bytes for
     /// integrity, but retains neither the weight data nor a decoded table.
     pub fn verify(mut self) -> Result<Weights> {
-        let mut buf = vec![0u8; 1024 * 1024];
-        for shard in &mut self.shards {
+        for shard in &self.shards {
             shard.unchanged()?;
-            shard.file.rewind()?;
-            let mut hash = Sha256::new();
-            let mut remaining = shard.artifact.size;
-            while remaining > 0 {
-                let n = remaining.min(buf.len());
-                shard.file.read_exact(&mut buf[..n])?;
-                hash.update(&buf[..n]);
-                remaining -= n;
-            }
-            ensure!(
-                format!("{:x}", hash.finalize()) == shard.artifact.sha256,
-                "SHA-256 mismatch for {}",
-                shard.artifact.name
-            );
         }
+        #[cfg(not(feature = "qwen4-fast-verify"))]
+        for shard in &mut self.shards {
+            shard.verify()?;
+        }
+        #[cfg(feature = "qwen4-fast-verify")]
+        {
+            // Hash only independent files concurrently. Each SHA-256 state
+            // sees its entire shard in order, through the indexed descriptor.
+            let [main, table] = self.shards.as_mut_slice() else {
+                anyhow::bail!("expected two Qwen4 shards");
+            };
+            std::thread::scope(|scope| -> Result<()> {
+                let worker = std::thread::Builder::new()
+                    .name("qwen4-embedding-sha256".into())
+                    .spawn_scoped(scope, || table.verify())?;
+                let main_result = main.verify();
+                let table_result = worker
+                    .join()
+                    .map_err(|_| anyhow::anyhow!("embedding verifier panicked"))?;
+                main_result?;
+                table_result
+            })?;
+        }
+        // In particular, catch writes to the shorter shard while the longer
+        // one was still being verified. Neither descriptor can escape early.
         for shard in &self.shards {
             shard.unchanged()?;
         }
