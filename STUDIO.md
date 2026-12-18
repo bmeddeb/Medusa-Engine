@@ -1,6 +1,6 @@
 # Mac Studio handoff
 
-**The Studio run is pending.** Clone [Medusa-Engine](https://github.com/bmeddeb/Medusa-Engine) on the Studio, start the session in that checkout and record results in the [private Kite handoff](https://kite.meddeb.me/kite/projects/81e11d4b-36c4-45f4-920f-755f18ffbdc9/pages/90241edc-331e-4236-945e-533744395114/). The existing [M4 measurements](STARTUP.md) used the Air and Qwen2.5-Coder-0.5B.
+**The M5 Max Studio completed the initial baseline on 18 December 2026.** Clone [Medusa-Engine](https://github.com/bmeddeb/Medusa-Engine) on the Studio, start the session in that checkout and record results in the [private Kite handoff](https://kite.meddeb.me/kite/projects/81e11d4b-36c4-45f4-920f-755f18ffbdc9/pages/90241edc-331e-4236-945e-533744395114/). The existing [M4 measurements](STARTUP.md) used the Air and Qwen2.5-Coder-0.5B.
 
 ## Run on the Studio
 
@@ -30,7 +30,7 @@ The first run needs internet access for missing Cargo dependencies, the two mode
 
 [Model pins](scripts/models.py) include exact revisions, byte counts and SHA-256 digests. Both model sets use Apache-2.0. The control uses the two [Qwen files](README.md#model-data) totaling 498 MB under `models/qwen-coder/`. The [two Unsloth shards](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL) go together in `models/qwen4/`. The 24.72 GB main file and 11.52 GB embedding file total 36.24 GB on disk. Only the text model is needed. Leave the numbering intact and point llama.cpp to the first file.
 
-The [Unsloth guide](https://unsloth.ai/docs/models/qwen4) recommends UD-Q4_K_XL for 32 GB Macs. The runner uses `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU` so the embedding table can be read on demand. Actual residency depends on the prompt and macOS. Verification reads both shards in full before benchmarking, so the filesystem cache may be warm.
+The [Unsloth guide](https://unsloth.ai/docs/models/qwen4) recommends UD-Q4_K_XL for 32 GB Macs. The initial full-offload trial hit 9.14 GiB of swap before the first reply. The Qwen4 runner now always uses the successful hybrid settings on the Studio. It uses six CPU threads and places the first 40 layers’ routed experts on CPU (`-ncmoe 40`). It keeps `-ngl 99` for other weights, FP16 K/V and `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU` for on-demand embedding reads. Flash Attention is off. Repacking is disabled with `--no-repack` for completion and `--repack 0` for llama-bench. Actual residency depends on the prompt and macOS. Verification reads both shards in full before benchmarking, so the filesystem cache may be warm.
 
 To resume a missing or interrupted stage, use the relevant commands below. A model download resumes its own `.part` file. Completed files are checked and never replaced. If verification fails, inspect the indicated file and move it aside before retrying. Running the model script without `--download` verifies local files only.
 
@@ -44,6 +44,17 @@ python3 -B scripts/reference.py control --fetch-tools
 python3 scripts/models.py qwen4 --download
 python3 -B scripts/reference.py qwen4 --fetch-tools
 ```
+
+## Repeat only the hybrid reference
+
+From the Studio checkout with verified files and the cached b13368 archive, run the following commands. The runner rechecks both shard digests and the tool archive. The Python tests use mocks and require no models.
+
+```sh
+python3 -B scripts/test_reference.py
+/usr/bin/caffeinate -i python3 -B -u scripts/reference.py qwen4
+```
+
+Compare the printed `target/llama-qwen4.*` results with the [original Studio handoff](https://kite.meddeb.me/kite/projects/81e11d4b-36c4-45f4-920f-755f18ffbdc9/pages/90241edc-331e-4236-945e-533744395114/). The original real-prompt medians were 22.646 and 22.852 seconds to first byte and 11.18 and 18.18 decode tokens/s at 56 and 1,068 input tokens. The highest reply RSS was 20.62 GiB. Synthetic medians were 119.19 and 162.18 prefill tokens/s at 512 and 3,968 input tokens and 28.73 decode tokens/s. Compare these separately. Each trial has a command record in `commands.jsonl`. Check `profile.json`, the swap and VM snapshots in `system.txt`, and the prompt counts, timings and hashes in `replies.csv`. Monitor pressure during the run, since the snapshots only capture the endpoints.
 
 ## Bring back the evidence
 
