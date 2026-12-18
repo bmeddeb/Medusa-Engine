@@ -1,5 +1,5 @@
 //! Adapted from Candle's quantized_qwen2 (0.11.1) under Apache-2.0.
-//! https://github.com/huggingface/candle/blob/59f8e903ca80a32ea7f8514b39748fc979e69e82/candle-transformers/src/models/quantized_qwen2.rs
+//! <https://github.com/huggingface/candle/blob/59f8e903ca80a32ea7f8514b39748fc979e69e82/candle-transformers/src/models/quantized_qwen2.rs>
 //! Changes: specialize to the verified batch-one checkpoint, gather packed rows,
 //! pair compatible quantized projections, group queries without repeating K/V,
 //! use Metal SDPA and optional custom Metal GEMV and fused decode kernels.
@@ -437,7 +437,7 @@ impl Model {
         file: Content,
         reader: &mut BufReader<File>,
         device: &Device,
-    ) -> Result<Self> {
+    ) -> anyhow::Result<Self> {
         let variant = if cfg!(feature = "metal-prefill") {
             Variant::Prefill
         } else if cfg!(feature = "metal-kv16") {
@@ -464,7 +464,7 @@ impl Model {
         reader: &mut BufReader<File>,
         device: &Device,
         variant: Variant,
-    ) -> Result<Self> {
+    ) -> anyhow::Result<Self> {
         let loader = Loader {
             file: &file,
             device,
@@ -474,7 +474,7 @@ impl Model {
                 _ => None,
             },
         };
-        Self::assemble(loader, reader, variant)
+        Ok(Self::assemble(loader, reader, variant)?)
     }
 
     fn assemble(
@@ -656,8 +656,8 @@ mod tests {
     #[cfg(feature = "metal")]
     #[test]
     #[ignore = "requires a Metal device"]
-    fn metal_decode_matches_grouped_attention() -> Result<()> {
-        let device = Device::new_metal(0)?;
+    fn metal_decode_matches_grouped_attention() -> anyhow::Result<()> {
+        let device = crate::metal_device()?;
         // Distinct values across both heads make an incorrect head stride visible.
         let tensor = |heads: usize, len: usize, factor: usize| {
             let values = (0..heads * len * DIM)

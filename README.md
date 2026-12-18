@@ -116,6 +116,56 @@ fn follow_up(engine: &mut Engine, interrupted: &AtomicBool) -> anyhow::Result<()
 
 The engine polls before prefill, between 128-token prompt blocks and between decode steps. A true poll or `ControlFlow::Break(())` from the text callback returns `Finish::Cancelled`. Callback errors propagate. Loading, tokenization and each forward pass are synchronous. Every return clears the KV cache. The 4,096-token budget includes the system prompt, history, template delimiters and reserved output. Decoding is greedy and text-only. The library never executes generated text or tool calls.
 
+### Checked Metal startup
+
+Enable `metal-startup` for the optimized FP16 path. Call
+`Engine::load_metal(dir)` to require Metal. It verifies the local pair before
+uploading any checkpoint tensor and never retries on another device.
+`Engine::load(dir, Device::Cpu)` skips Metal discovery even in the same build.
+
+```rust
+use medusa_engine::{Engine, MetalInitError};
+use std::path::Path;
+
+fn open_gpu(dir: &Path) -> anyhow::Result<Engine> {
+    Engine::load_metal(dir).inspect_err(|error| {
+        if let Some(reason) = error.downcast_ref::<MetalInitError>() {
+            eprintln!("{reason}");
+        }
+    })
+}
+```
+
+The caller can distinguish `NotCompiled`, `UnsupportedOs`, `Unavailable`,
+`UnsupportedDevice` and `Pipeline` on **load**. Only Medusa decides whether to
+retry on CPU. Treat all unmarked errors as fatal, including allocation errors,
+unknown driver failures and missing, changed or corrupt files. A file error
+takes precedence over a simultaneous setup failure. Never retry generation or
+replay a cancelled stream.
+
+For diagnostics, `metal_device()` checks the device without reading the model or
+compiling its shaders. Pass its entire result to `Engine::load_checked(dir, probe)`
+to time discovery separately and preserve file error precedence.
+
+The checked path targets native Apple silicon on macOS 15 or later. Candle
+0.11.1 constructs a Metal residency set descriptor, which requires macOS 15.
+Discovery checks for a non-removable, unified-memory Apple7-or-newer GPU with
+room for the packed vocabulary buffer and 512 threads per group. Pipeline
+creation checks SIMD width 32 and individual thread limits. Candle enumerates
+again internally. The engine verifies device identity and contains unexpected
+constructor panics in unwind builds. A constructor panic is a fatal error.
+
+Run the offline checks with cached dependencies and the [pinned pair](#model-data).
+The optimized command includes the invalid shader and missing function tests on
+a real GPU. It skips the separate timing and quality benchmarks.
+
+```sh
+export RAYON_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
+cargo test --offline --locked --release --lib --test generation -- --include-ignored --test-threads=1
+cargo test --offline --locked --release --features metal --lib --test generation -- --include-ignored --test-threads=1
+cargo test --offline --locked --release --features metal-startup --lib --test generation -- --include-ignored --test-threads=1 --skip paired_ --skip _quality
+```
+
 ## How to experiment
 
 1. Keep the stock `reference` build as a control. Change the [model implementation](src/qwen2.rs) separately from the shared [generation loop](src/lib.rs).

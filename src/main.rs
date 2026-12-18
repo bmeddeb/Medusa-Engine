@@ -1,5 +1,5 @@
 use anyhow::{Context, Result, ensure};
-use medusa_engine::{Device, Engine, SYSTEM};
+use medusa_engine::{Engine, SYSTEM};
 use std::{
     env,
     io::{self, Write},
@@ -22,11 +22,11 @@ fn main() -> Result<()> {
     ensure!(limit > 0, "max tokens must be positive");
     let start = Instant::now();
     #[cfg(feature = "metal")]
-    let device = Device::new_metal(0)?;
+    let device = medusa_engine::metal_device();
     #[cfg(not(feature = "metal"))]
-    let device = Device::Cpu;
+    let device = Ok(medusa_engine::Device::Cpu);
     let device_ms = start.elapsed().as_millis();
-    let mut engine = Engine::load(&args[0], device)?;
+    let mut engine = Engine::load_checked(&args[0], device)?;
     let load_ms = start.elapsed().as_millis();
     let mut stdout = io::stdout().lock();
     let mut first = None;

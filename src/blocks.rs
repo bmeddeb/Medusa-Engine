@@ -216,10 +216,15 @@ pub(super) struct Pipelines {
 }
 
 impl Pipelines {
-    pub(super) fn new(compile: impl Fn(&'static str) -> Result<ComputePipeline>) -> Result<Self> {
+    pub(super) fn new(
+        compile: impl Fn(&'static str) -> anyhow::Result<ComputePipeline>,
+    ) -> anyhow::Result<Self> {
         let norm = compile("medusa_norm")?;
         if norm.max_total_threads_per_threadgroup() < WIDTH / 4 {
-            candle_core::bail!("insufficient Metal threads for block RMSNorm")
+            return Err(
+                anyhow::anyhow!("insufficient Metal threads for block RMSNorm")
+                    .context(crate::MetalInitError::UnsupportedDevice),
+            );
         }
         Ok(Self {
             #[cfg(feature = "metal-prefill")]
@@ -511,12 +516,11 @@ impl Decoder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use candle_core::Device;
 
     #[test]
     #[ignore = "requires a Metal device, no model files needed"]
-    fn cache_keeps_both_heads_to_context_limit() -> Result<()> {
-        let device = Device::new_metal(0)?;
+    fn cache_keeps_both_heads_to_context_limit() -> anyhow::Result<()> {
+        let device = crate::metal_device()?;
         let mut cache = Cache::default();
         let n = crate::CONTEXT;
         let values = Tensor::arange(0u32, (2 * KV * n) as u32, &device)?
@@ -551,8 +555,8 @@ mod tests {
     #[cfg(feature = "metal-attention")]
     #[test]
     #[ignore = "requires a Metal device, no model files needed"]
-    fn grouped_attention_and_kv_growth() -> Result<()> {
-        let device = Device::new_metal(0)?;
+    fn grouped_attention_and_kv_growth() -> anyhow::Result<()> {
+        let device = crate::metal_device()?;
         let md = device.as_metal_device()?;
         let pipelines = super::super::gemv::Kernels::new(md)?.pipelines;
         let mut decoder = Decoder::new(md, &pipelines, 1e-6)?;
@@ -622,8 +626,8 @@ mod tests {
     #[cfg(feature = "metal-kv16")]
     #[test]
     #[ignore = "requires a Metal device, no model files needed"]
-    fn compressed_cache_matches_rounded_reference() -> Result<()> {
-        let device = Device::new_metal(0)?;
+    fn compressed_cache_matches_rounded_reference() -> anyhow::Result<()> {
+        let device = crate::metal_device()?;
         let md = device.as_metal_device()?;
         let pipelines = super::super::gemv::Kernels::new(md)?.pipelines;
         let mut decoder = Decoder::new(md, &pipelines, 1e-6)?;

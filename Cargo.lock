@@ -844,6 +844,8 @@ dependencies = [
  "candle-nn",
  "candle-transformers",
  "half",
+ "objc2",
+ "objc2-foundation",
  "objc2-metal",
  "ring",
  "sha2",

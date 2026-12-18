@@ -1,6 +1,6 @@
 //! Three increasing context lengths on one freshly loaded Metal model.
 use anyhow::{Result, ensure};
-use medusa_engine::{Device, Engine, Finish, SYSTEM};
+use medusa_engine::{Engine, Finish, SYSTEM};
 use sha2::{Digest, Sha256};
 use std::{ops::ControlFlow, time::Instant};
 
@@ -12,7 +12,7 @@ fn main() -> Result<()> {
     let model = args.next().unwrap_or_else(|| "models/qwen-coder".into());
     let compare_kv = args.next().as_deref() == Some("--kv16");
     let load = Instant::now();
-    let device = Device::new_metal(0)?;
+    let device = medusa_engine::metal_device()?;
     let mut engine = Engine::load(model, device.clone())?;
     let md = device.as_metal_device()?;
     let initial = compare_kv.then(|| md.device().current_allocated_size());

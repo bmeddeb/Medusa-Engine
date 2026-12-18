@@ -12,7 +12,9 @@ pub(in crate::qwen2) struct Prompt {
 }
 
 impl Prompt {
-    pub(super) fn new(compile: impl Fn(&'static str) -> Result<ComputePipeline>) -> Result<Self> {
+    pub(super) fn new(
+        compile: impl Fn(&'static str) -> anyhow::Result<ComputePipeline>,
+    ) -> anyhow::Result<Self> {
         Ok(Self {
             qkv: compile("medusa_prompt_qkv")?,
             small: compile("medusa_swiglu16")?,
@@ -58,13 +60,13 @@ impl Prompt {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use candle_core::{Device, Module};
+    use candle_core::Module;
     use candle_nn::ops;
 
     #[test]
     #[ignore = "requires a Metal device, no model files needed"]
-    fn prompt_swiglu_matches_candle_bits() -> Result<()> {
-        let device = Device::new_metal(0)?;
+    fn prompt_swiglu_matches_candle_bits() -> anyhow::Result<()> {
+        let device = crate::metal_device()?;
         let kernels = super::super::super::gemv::Kernels::new(device.as_metal_device()?)?;
         // Different sign planes and low nibbles across adjacent channels.
         let mut bytes = vec![0u8; 2 * FFN * (WIDTH / 32) * 22];

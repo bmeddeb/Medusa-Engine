@@ -1,6 +1,6 @@
 //! Loaded Metal decoding. One warmup per prompt, then three timed replies.
 use anyhow::{Context, Result, ensure};
-use medusa_engine::{Device, Engine, Finish, SYSTEM};
+use medusa_engine::{Engine, Finish, SYSTEM};
 use sha2::{Digest, Sha256};
 use std::{ops::ControlFlow, time::Instant};
 
@@ -17,7 +17,7 @@ fn main() -> Result<()> {
         ("code", TREE, 43, 128, 128, Finish::Limit),
         ("context", &long, 1054, 96, 96, Finish::Limit),
     ];
-    let mut engine = Engine::load(model, Device::new_metal(0)?)?;
+    let mut engine = Engine::load(model, medusa_engine::metal_device()?)?;
     for (name, prompt, input_len, limit, output_len, finish) in cases {
         // Validate the timer boundary before measuring. A multibyte fragment
         // buffered by the tokenizer would otherwise inflate the reported rate.

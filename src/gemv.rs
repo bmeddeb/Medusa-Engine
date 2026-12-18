@@ -2,6 +2,7 @@
 #[cfg(feature = "metal-kquants")]
 use super::FFN;
 use super::WIDTH;
+use anyhow::Context;
 use candle_core::{
     CpuStorage, CustomOp1, DType, Device, Layout, MetalDevice, MetalStorage, Module, Result, Shape,
     Tensor,
@@ -9,7 +10,36 @@ use candle_core::{
     quantized::{GgmlDType, QStorage, metal::QMetalStorage},
 };
 use candle_metal_kernels::metal::{Buffer, ComputePipeline};
-use objc2_metal::{MTLComputePipelineState, MTLSize};
+use objc2::rc::Retained;
+use objc2_foundation::{NSError, NSString};
+use objc2_metal::{
+    MTLComputePipelineState, MTLDevice, MTLLibrary, MTLLibraryError, MTLLibraryErrorDomain, MTLSize,
+};
+
+// Candle's shader wrappers stringify NSError, losing the domain and code.
+// Preserve the native error and mark only known shader or capability failures.
+fn shader_error(error: Retained<NSError>) -> anyhow::Error {
+    let domain = error.domain();
+    let code = error.code();
+    let error = anyhow::Error::new(error);
+    // SAFETY: Metal exports this immutable NSString for the process lifetime.
+    if domain.isEqualToString(unsafe { MTLLibraryErrorDomain })
+        && matches!(
+            MTLLibraryError(code as usize),
+            MTLLibraryError::Unsupported
+                | MTLLibraryError::CompileFailure
+                | MTLLibraryError::FunctionNotFound
+        )
+    {
+        return error.context(crate::MetalInitError::Pipeline);
+    }
+    // MTLDeviceErrorNotSupported (MTLDevice.h, macOS 26.4). Avoid linking
+    // the newer domain symbol on older systems. objc2-metal 0.3.2 omits it.
+    if code == 1 && domain.isEqualToString(&NSString::from_str("MTLDeviceErrorDomain")) {
+        return error.context(crate::MetalInitError::UnsupportedDevice);
+    }
+    error
+}
 
 pub(super) struct Kernels {
     q5: ComputePipeline,
@@ -25,8 +55,7 @@ pub(super) struct Kernels {
 }
 
 impl Kernels {
-    pub(super) fn new(md: &MetalDevice) -> Result<Self> {
-        let device = md.device();
+    pub(super) fn new(md: &MetalDevice) -> anyhow::Result<Self> {
         #[cfg(feature = "metal-blocks")]
         let source = concat!(
             include_str!("gemv.metal"),
@@ -54,20 +83,31 @@ impl Kernels {
             include_str!("prefill.metal"),
             include_str!("prompt_qkv.metal")
         );
+        Self::compile(md, source)
+    }
+
+    fn compile(md: &MetalDevice, source: &str) -> anyhow::Result<Self> {
+        let device = md.device().as_ref();
         let library = device
-            .new_library_with_source(source, None)
-            .map_err(candle_core::Error::wrap)?;
-        let compile = |name| -> Result<ComputePipeline> {
+            .newLibraryWithSource_options_error(&NSString::from_str(source), None)
+            .map_err(shader_error)?;
+        let compile = |name: &'static str| -> anyhow::Result<ComputePipeline> {
             let f = library
-                .get_function(name, None)
-                .map_err(candle_core::Error::wrap)?;
+                .newFunctionWithName(&NSString::from_str(name))
+                .with_context(|| format!("missing Metal function {name}"))
+                .context(crate::MetalInitError::Pipeline)?;
             let pipe = device
-                .new_compute_pipeline_state_with_function(&f)
-                .map_err(candle_core::Error::wrap)?;
+                .newComputePipelineStateWithFunction_error(&f)
+                .map(ComputePipeline::new)
+                .map_err(shader_error)
+                .with_context(|| format!("creating Metal pipeline for {name}"))?;
             if pipe.as_ref().threadExecutionWidth() != 32
                 || pipe.max_total_threads_per_threadgroup() < 128
             {
-                candle_core::bail!("unsupported Metal execution width for {name}")
+                return Err(anyhow::anyhow!(
+                    "unsupported Metal thread limits for {name}"
+                ))
+                .context(crate::MetalInitError::UnsupportedDevice);
             }
             Ok(pipe)
         };
@@ -273,9 +313,56 @@ mod tests {
     use candle_core::quantized::{QMatMul, ggml_file::qtensor_from_ggml};
 
     #[test]
+    fn only_known_shader_errors_allow_fallback() {
+        use crate::MetalInitError::{Pipeline, UnsupportedDevice};
+        for (domain, code, expected) in [
+            ("MTLLibraryErrorDomain", 1, Some(Pipeline)),
+            ("MTLLibraryErrorDomain", 3, Some(Pipeline)),
+            ("MTLLibraryErrorDomain", 5, Some(Pipeline)),
+            ("MTLDeviceErrorDomain", 1, Some(UnsupportedDevice)),
+            ("MTLLibraryErrorDomain", 2, None), // internal
+            ("MTLLibraryErrorDomain", 4, None), // warning
+            ("MTLLibraryErrorDomain", 6, None), // file missing
+            ("MTLLibraryErrorDomain", -1, None),
+            ("MTLDeviceErrorDomain", 3, None),
+            ("NSPOSIXErrorDomain", 12, None), // ENOMEM
+            ("MTLCommandBufferErrorDomain", 3, None),
+        ] {
+            let error = shader_error(NSError::new(code, &NSString::from_str(domain)));
+            assert_eq!(error.downcast_ref(), expected.as_ref(), "{domain} {code}");
+            assert!(error.is::<Retained<NSError>>());
+        }
+    }
+
+    #[test]
     #[ignore = "requires a Metal device, no model files needed"]
-    fn packed_blocks_match_candle() -> Result<()> {
-        let device = Device::new_metal(0)?;
+    fn bad_shader_and_missing_symbol_are_pipeline_errors() -> anyhow::Result<()> {
+        let device = crate::metal_device()?;
+        let md = device.as_metal_device()?;
+        for (source, native) in [
+            ("#error invalid shader fixture\n", true),
+            (
+                "kernel void unrelated(device float *x [[buffer(0)]]) { x[0] = 0; }",
+                false,
+            ),
+        ] {
+            let error = Kernels::compile(md, source)
+                .err()
+                .expect("invalid shader accepted");
+            assert_eq!(
+                error.downcast_ref(),
+                Some(&crate::MetalInitError::Pipeline),
+                "{error:#}"
+            );
+            assert_eq!(error.is::<Retained<NSError>>(), native, "{error:#}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires a Metal device, no model files needed"]
+    fn packed_blocks_match_candle() -> anyhow::Result<()> {
+        let device = crate::metal_device()?;
         let kernels = Kernels::new(device.as_metal_device()?)?;
         let input = Tensor::from_vec(
             (0..1796)
@@ -323,8 +410,8 @@ mod tests {
     #[cfg(feature = "metal-kquants")]
     #[test]
     #[ignore = "requires a Metal device, no model files needed"]
-    fn down_projections_match_candle() -> Result<()> {
-        let device = Device::new_metal(0)?;
+    fn down_projections_match_candle() -> anyhow::Result<()> {
+        let device = crate::metal_device()?;
         let kernels = Kernels::new(device.as_metal_device()?)?;
         let values = |n: usize| {
             Tensor::from_vec(

@@ -67,7 +67,7 @@ pub(super) fn measure_pairs(
     fixed_tokens: Option<usize>,
 ) -> Result<()> {
     let dir = Path::new("models/qwen-coder");
-    let device = Device::new_metal(0)?;
+    let device = crate::metal_device()?;
     let load = |variant| -> Result<Engine> {
         let (file, mut reader) = weights(dir)?;
         Ok(Engine {

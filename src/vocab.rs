@@ -29,7 +29,9 @@ pub(super) struct Pipelines {
 }
 
 impl Pipelines {
-    pub(super) fn new(compile: impl Fn(&'static str) -> Result<ComputePipeline>) -> Result<Self> {
+    pub(super) fn new(
+        compile: impl Fn(&'static str) -> anyhow::Result<ComputePipeline>,
+    ) -> anyhow::Result<Self> {
         let bounds = compile("medusa_bounds")?;
         let cutoff = compile("medusa_cutoff")?;
         let refine = compile("medusa_refine")?;
@@ -39,7 +41,10 @@ impl Pipelines {
             || select.max_total_threads_per_threadgroup() < 512
             || logits.max_total_threads_per_threadgroup() < 256
         {
-            candle_core::bail!("insufficient threads for Metal vocabulary kernels")
+            return Err(
+                anyhow::anyhow!("insufficient threads for Metal vocabulary kernels")
+                    .context(crate::MetalInitError::UnsupportedDevice),
+            );
         }
         Ok(Self {
             bounds,
@@ -243,7 +248,7 @@ mod tests {
         use super::super::{Matrix, Model, Variant};
 
         use std::{fmt::Write, time::Instant};
-        let d = Device::new_metal(0)?;
+        let d = crate::metal_device()?;
         let dir = std::path::Path::new("models/qwen-coder");
         let toks = crate::tokenizer(dir)?;
         let (file, mut reader) = crate::weights(dir)?;
@@ -358,7 +363,6 @@ mod tests {
     }
 
     use super::*;
-    use candle_core::Device;
 
     #[test]
     fn roundtrip_q8_planes() -> Result<()> {
@@ -393,8 +397,8 @@ mod tests {
 
     #[test]
     #[ignore = "requires Metal, no model files needed"]
-    fn greedy_ties_and_tail() -> Result<()> {
-        let d = Device::new_metal(0)?;
+    fn greedy_ties_and_tail() -> anyhow::Result<()> {
+        let d = crate::metal_device()?;
         let md = d.as_metal_device()?;
         let mut tile = vec![0; BLOCKS * 34];
         let mut data = vec![0; ROWS * (WIDTH / 32) * 34];

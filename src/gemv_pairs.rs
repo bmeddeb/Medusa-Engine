@@ -9,7 +9,7 @@ pub(super) const TREE: &str = "Write a Rust implementation of a binary search tr
 #[ignore = "benchmark with two loaded models, requires Metal and local weights"]
 fn paired_metal_decode() -> Result<()> {
     let dir = Path::new("models/qwen-coder");
-    let device = Device::new_metal(0)?;
+    let device = crate::metal_device()?;
     let (file, mut reader) = weights(dir)?;
     let (before, after, path, variant) = if cfg!(feature = "metal-attention") {
         (
@@ -145,10 +145,10 @@ fn paired_metal_decode() -> Result<()> {
 #[ignore = "requires Metal and local weights"]
 fn block_cache_matches_kquants_at_boundaries() -> Result<()> {
     let dir = Path::new("models/qwen-coder");
-    let device = Device::new_metal(0)?;
+    let device = crate::metal_device()?;
     let load = |variant| -> Result<_> {
         let (file, mut reader) = weights(dir)?;
-        Ok(Model::load(file, &mut reader, &device, variant)?)
+        Model::load(file, &mut reader, &device, variant)
     };
     let mut control = load(qwen2::Variant::KQuants)?;
     let mut fused = load(qwen2::Variant::Blocks)?;
@@ -186,7 +186,7 @@ fn block_cache_matches_kquants_at_boundaries() -> Result<()> {
 #[ignore = "requires Metal and local weights"]
 fn vocab_samples_only_the_last_prefill_chunk() -> Result<()> {
     let dir = Path::new("models/qwen-coder");
-    let device = Device::new_metal(0)?;
+    let device = crate::metal_device()?;
     let (file, mut reader) = weights(dir)?;
     let mut control = Model::load(file, &mut reader, &device, qwen2::Variant::Blocks)?;
     let mut candidate = Engine::load(dir, device.clone())?;
@@ -232,10 +232,10 @@ fn vocab_samples_only_the_last_prefill_chunk() -> Result<()> {
 #[ignore = "requires Metal and local weights"]
 fn attention_matches_vocab_through_context_limit() -> Result<()> {
     let dir = Path::new("models/qwen-coder");
-    let device = Device::new_metal(0)?;
+    let device = crate::metal_device()?;
     let load = |variant| -> Result<_> {
         let (file, mut reader) = weights(dir)?;
-        Ok(Model::load(file, &mut reader, &device, variant)?)
+        Model::load(file, &mut reader, &device, variant)
     };
     let mut control = load(qwen2::Variant::Vocab)?;
     let mut candidate = load(qwen2::Variant::Attention)?;

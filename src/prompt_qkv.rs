@@ -65,7 +65,6 @@ pub(in crate::qwen2) fn prepare(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use candle_core::Device;
     use candle_nn::rotary_emb::rope;
 
     fn exact(label: &str, got: &Tensor, expected: &Tensor) -> Result<()> {
@@ -80,8 +79,8 @@ mod tests {
 
     #[test]
     #[ignore = "requires a Metal device, no model files needed"]
-    fn prompt_qkv_matches_candle_bits() -> Result<()> {
-        let device = Device::new_metal(0)?;
+    fn prompt_qkv_matches_candle_bits() -> anyhow::Result<()> {
+        let device = crate::metal_device()?;
         let md = device.as_metal_device()?;
         let pipelines = super::super::super::gemv::Kernels::new(md)?.pipelines;
         let mut cache = Cache::compressed(&pipelines);
@@ -127,6 +126,7 @@ mod tests {
         let (k, v) = cache.append(&tail, &tail)?;
         let (want_k, want_v) = control.append(&tail, &tail)?;
         exact("stored keys", &k, &want_k)?;
-        exact("stored values", &v, &want_v)
+        exact("stored values", &v, &want_v)?;
+        Ok(())
     }
 }

@@ -46,7 +46,7 @@ fn verified_prefix(reader: &mut impl Read, file: &Artifact, keep: usize) -> Resu
     Ok(prefix)
 }
 
-fn tokenizer(mut file: File) -> Result<Tokenizer> {
+fn tokenizer(mut file: impl Read) -> Result<Tokenizer> {
     use tokenizers::{
         DecoderWrapper, NormalizerWrapper, PostProcessorWrapper, PreTokenizerWrapper,
         TokenizerImpl, models::bpe::BPE,
@@ -94,33 +94,55 @@ fn stamp(file: &File) -> io::Result<(u64, i64, i64, i64, i64)> {
     ))
 }
 
-pub(crate) fn load(dir: &Path, device: &Device) -> Result<(Tokenizer, Model)> {
-    let md = device.as_metal_device()?;
-    let json = TOKENIZER.open(dir)?;
-    let mut gguf = WEIGHTS.open(dir)?;
-    let before = stamp(&gguf)?;
-    // Shaders are embedded in the executable and independent of model data.
-    // Both digests must pass before any checkpoint tensor reaches the GPU.
-    let (tokenizer, file, kernels) = thread::scope(|scope| -> Result<_> {
+// Join both workers before propagating any failure. Shader setup can overlap
+// hashing, but its result stays provisional until both artifacts are trusted.
+fn verified_setup<T: Send, W: Send, S>(
+    tokenizer: impl FnOnce() -> Result<T> + Send,
+    weights: impl FnOnce() -> Result<W> + Send,
+    setup: impl FnOnce() -> Result<S>,
+) -> Result<(T, W, S)> {
+    thread::scope(|scope| {
         let tok = thread::Builder::new()
             .name("tokenizer".into())
-            .spawn_scoped(scope, || tokenizer(json))?;
+            .spawn_scoped(scope, tokenizer)?;
         let model = thread::Builder::new()
             .name("weights".into())
-            .spawn_scoped(scope, || weights(&mut gguf))?;
-        let kernels = gemv::Kernels::new(md);
+            .spawn_scoped(scope, weights)?;
+        let provisional = setup();
         let tok = tok
             .join()
             .map_err(|_| anyhow::anyhow!("tokenizer worker panicked"));
         let model = model
             .join()
             .map_err(|_| anyhow::anyhow!("weights worker panicked"));
-        Ok((tok??, model??, kernels?))
-    })?;
+        Ok((tok??, model??, provisional?))
+    })
+}
+
+pub(crate) fn load(dir: &Path, device: Result<Device>) -> Result<(Tokenizer, Model, Device)> {
+    let mut json = TOKENIZER.open(dir)?;
+    let json_before = stamp(&json)?;
+    let mut gguf = WEIGHTS.open(dir)?;
+    let before = stamp(&gguf)?;
+    let prepared = verified_setup(
+        || tokenizer(&mut json),
+        || weights(&mut gguf),
+        || {
+            let device = device?;
+            let kernels = gemv::Kernels::new(device.as_metal_device()?)?;
+            Ok((device, kernels))
+        },
+    );
+    ensure!(
+        stamp(&json)? == json_before,
+        "tokenizer changed during verification"
+    );
+    ensure!(stamp(&gguf)? == before, "GGUF changed during verification");
+    let (tokenizer, file, (device, kernels)) = prepared?;
     let mut reader = BufReader::new(gguf);
     let loader = Loader {
         file: &file,
-        device,
+        device: &device,
         kernels: Some(kernels),
     };
     let model = Model::assemble(loader, &mut reader, Variant::Startup)?;
@@ -128,7 +150,7 @@ pub(crate) fn load(dir: &Path, device: &Device) -> Result<(Tokenizer, Model)> {
         stamp(reader.get_ref())? == before,
         "GGUF changed while loading"
     );
-    Ok((tokenizer, model))
+    Ok((tokenizer, model, device))
 }
 
 // Cloning a file descriptor shares the OS seek position. Positional reads
@@ -170,6 +192,52 @@ mod tests {
     use super::*;
     use crate::{SYSTEM, prompt};
     use std::io::SeekFrom;
+
+    #[test]
+    fn both_hashes_gate_upload_and_take_priority_over_shader_failure() {
+        use crate::MetalInitError;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        const FILE: Artifact = Artifact {
+            name: "fixture",
+            size: 3,
+            sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        };
+        for (bad_json, bad_gguf) in [(false, false), (true, false), (false, true), (true, true)] {
+            let checks = AtomicUsize::new(0);
+            let verify = |bad| {
+                let mut data = if bad { &b"abd"[..] } else { &b"abc"[..] };
+                let result = verified_prefix(&mut data, &FILE, 1);
+                checks.fetch_add(1, Ordering::Relaxed);
+                result
+            };
+            let err = verified_setup(
+                || verify(bad_json),
+                || verify(bad_gguf),
+                || Err::<(), _>(MetalInitError::Pipeline.into()),
+            )
+            .unwrap_err();
+            assert_eq!(checks.into_inner(), 2);
+            assert_eq!(err.is::<MetalInitError>(), !bad_json && !bad_gguf);
+            if bad_json || bad_gguf {
+                assert!(err.to_string().contains("SHA-256 mismatch"));
+            }
+        }
+    }
+
+    #[test]
+    fn failed_verification_drops_provisional_resources() {
+        use std::rc::Rc;
+        let device = Rc::new(());
+        let err = verified_setup(
+            || Ok(()),
+            || -> Result<()> { anyhow::bail!("changed GGUF") },
+            || Ok(device.clone()),
+        )
+        .unwrap_err();
+        assert!(!err.is::<crate::MetalInitError>());
+        assert_eq!(Rc::strong_count(&device), 1);
+    }
 
     #[test]
     fn verification_covers_retained_and_discarded_bytes() -> Result<()> {

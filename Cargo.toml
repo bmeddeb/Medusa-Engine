@@ -15,8 +15,8 @@ metal-attention = ["metal-vocab"]
 metal-vocab = ["metal-blocks"]
 metal-blocks = ["metal-kquants"]
 metal-kquants = ["metal-gemv"]
-metal-gemv = ["metal", "dep:candle-metal-kernels", "dep:objc2-metal"]
-metal = ["candle-core/metal", "candle-nn/metal", "candle-transformers?/metal"]
+metal-gemv = ["metal", "dep:objc2-foundation"]
+metal = ["candle-core/metal", "candle-nn/metal", "candle-transformers?/metal", "dep:candle-metal-kernels", "dep:objc2", "dep:objc2-metal"]
 reference = ["dep:candle-transformers"]
 
 [dependencies]
@@ -27,6 +27,8 @@ candle-core = "=0.11.1"
 candle-metal-kernels = { version = "=0.11.1", optional = true }
 candle-nn = "=0.11.1"
 candle-transformers = { version = "=0.11.1", optional = true }
+objc2 = { version = "0.6.5", optional = true }
+objc2-foundation = { version = "=0.3.2", optional = true }
 objc2-metal = { version = "=0.3.2", optional = true }
 sha2 = "0.10"
 ring = { version = "0.17.14", optional = true, default-features = false }

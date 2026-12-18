@@ -71,11 +71,11 @@ pub(super) fn compare(
     label: &str,
 ) -> Result<()> {
     let dir = Path::new("models/qwen-coder");
-    let device = Device::new_metal(0)?;
+    let device = crate::metal_device()?;
     let tok = tokenizer(dir)?;
     let load = |variant| -> Result<_> {
         let (file, mut reader) = weights(dir)?;
-        Ok(Model::load(file, &mut reader, &device, variant)?)
+        Model::load(file, &mut reader, &device, variant)
     };
     let mut reference = load(control)?;
     let (mut candidate, trial_tokenizer) = if trial == Variant::Startup {

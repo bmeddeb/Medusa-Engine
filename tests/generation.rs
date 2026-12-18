@@ -1,18 +1,42 @@
 //! Opt-in tests use the two local model files and never fetch data.
 use anyhow::{Result, bail};
-use medusa_engine::{Device, Engine, Finish, SYSTEM};
+use medusa_engine::{Device, Engine, Finish, MetalInitError, SYSTEM};
 use std::ops::ControlFlow::{Break, Continue};
 
 const CODE: &str = "Write a Rust function named add that takes two i32 arguments and returns their sum. Return only the code.";
 
 #[test]
 #[ignore = "needs the pinned GGUF and tokenizer in models/qwen-coder"]
+fn verified_load_preserves_setup_errors_without_retrying() {
+    let probe = Err(anyhow::anyhow!("injected setup failure").context(MetalInitError::Pipeline));
+    let err = Engine::load_checked("models/qwen-coder", probe)
+        .err()
+        .unwrap();
+    assert_eq!(err.downcast_ref(), Some(&MetalInitError::Pipeline));
+
+    let allocation = std::io::Error::from(std::io::ErrorKind::OutOfMemory);
+    let err = Engine::load_checked("models/qwen-coder", Err(allocation.into()))
+        .err()
+        .unwrap();
+    assert!(!err.is::<MetalInitError>());
+    assert_eq!(
+        err.downcast_ref::<std::io::Error>().unwrap().kind(),
+        std::io::ErrorKind::OutOfMemory
+    );
+}
+
+#[test]
+#[ignore = "needs the pinned GGUF and tokenizer in models/qwen-coder"]
 fn generation_recovers_after_cancel_error_and_limit() -> Result<()> {
     #[cfg(feature = "metal")]
-    let device = Device::new_metal(0)?;
+    let mut engine = Engine::load_metal("models/qwen-coder")?;
     #[cfg(not(feature = "metal"))]
-    let device = Device::Cpu;
-    let mut engine = Engine::load("models/qwen-coder", device)?;
+    let mut engine = Engine::load("models/qwen-coder", Device::Cpu)?;
+
+    let invalid = engine
+        .generate_chat(SYSTEM, &[], 64, || Ok(false), |_| Ok(Continue(())))
+        .unwrap_err();
+    assert!(!invalid.is::<MetalInitError>());
 
     let cancelled = engine.generate(SYSTEM, CODE, 64, |_| Ok(Break(())))?;
     assert_eq!(cancelled.finish, Finish::Cancelled);
@@ -22,6 +46,7 @@ fn generation_recovers_after_cancel_error_and_limit() -> Result<()> {
         .generate(SYSTEM, CODE, 64, |_| bail!("consumer disconnected"))
         .unwrap_err();
     assert_eq!(err.to_string(), "consumer disconnected");
+    assert!(!err.is::<MetalInitError>());
 
     let long = format!("{}\n{CODE}", " context".repeat(270));
     let capped = engine.generate(SYSTEM, &long, 2, |_| Ok(Continue(())))?;
