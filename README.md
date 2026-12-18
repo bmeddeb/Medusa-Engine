@@ -90,9 +90,31 @@ fn main() -> anyhow::Result<()> {
 }
 ```
 
-Reuse one `Engine` for independent requests. Return `ControlFlow::Break(())` to cancel on a text chunk, or return an error to propagate it to the caller. The engine clears KV state after success, cancellation or callback failure. Cancellation is cooperative at output boundaries. Loading and prompt processing are synchronous.
+Reuse one `Engine` to keep the verified weights loaded. The single-turn `generate` method accepts a system prompt and one user message. For conversations, supply the full text history to `generate_chat`, ending in a user message.
 
-The current scope is one system message and one user message, greedy decoding, a 4,096-token combined budget, and text output only. The context cap is an experimental memory limit. The model supports longer contexts. The library does not execute generated text or tool calls.
+```rust
+use medusa_engine::{Engine, Message, SYSTEM};
+use std::ops::ControlFlow;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+fn follow_up(engine: &mut Engine, interrupted: &AtomicBool) -> anyhow::Result<()> {
+    let turns = [
+        Message::User("Choose a language."),
+        Message::Assistant("Rust."),
+        Message::User("Show a unit test in that language."),
+    ];
+    engine.generate_chat(SYSTEM, &turns, 128,
+        || Ok(interrupted.load(Ordering::Relaxed)),
+        |chunk| {
+            print!("{chunk}");
+            Ok(ControlFlow::Continue(()))
+        },
+    )?;
+    Ok(())
+}
+```
+
+The engine polls before prefill, between 128-token prompt blocks and between decode steps. A true poll or `ControlFlow::Break(())` from the text callback returns `Finish::Cancelled`. Callback errors propagate. Loading, tokenization and each forward pass are synchronous. Every return clears the KV cache. The 4,096-token budget includes the system prompt, history, template delimiters and reserved output. Decoding is greedy and text-only. The library never executes generated text or tool calls.
 
 ## How to experiment
 
