@@ -12,4 +12,4 @@ python3 scripts/models.py control $fetch
 sh scripts/native.sh
 python3 scripts/reference.py control $tools
 python3 scripts/models.py qwen4 $fetch
-python3 scripts/reference.py qwen4
+python3 scripts/watch_hybrid.py

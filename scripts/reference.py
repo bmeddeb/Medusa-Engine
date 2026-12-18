@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import statistics
@@ -129,7 +130,8 @@ def throughput(out, binary, model, hybrid=False):
     for r in rows:
         if (r["build_number"] != BUILD or "MTL" not in r["backends"] or not r["gpu_info"]
                 or r["type_k"] != "f16" or r["type_v"] != "f16" or r["lazy_mode"] != "on"
-                or r["load_mode"] != "mmap" or len(r["samples_ts"]) != 3 or min(r["samples_ts"]) <= 0):
+                or r["load_mode"] != "mmap" or len(r["samples_ts"]) != 3
+                or not all(math.isfinite(v) and v > 0 for v in r["samples_ts"])):
             sys.exit("Unexpected reference build, settings or samples")
         if hybrid:
             for key, expected in HYBRID.items():

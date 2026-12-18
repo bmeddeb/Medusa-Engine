@@ -41,6 +41,9 @@ class ReferenceTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(temp.name)
+        output = patch.object(ref.sys, "stdout", io.StringIO())
+        output.start()
+        self.addCleanup(output.stop)
 
     def test_control(self):
         for bench in (True, False):

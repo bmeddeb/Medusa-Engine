@@ -1,18 +1,35 @@
 # Mac Studio handoff
 
-**The M5 Max Studio completed the initial baseline on 18 December 2026.** Clone [Medusa-Engine](https://github.com/bmeddeb/Medusa-Engine) on the Studio, start the session in that checkout and record results in the [private Kite handoff](https://kite.meddeb.me/kite/projects/81e11d4b-36c4-45f4-920f-755f18ffbdc9/pages/90241edc-331e-4236-945e-533744395114/). The existing [M4 measurements](STARTUP.md) used the Air and Qwen2.5-Coder-0.5B.
+## Hybrid results on 18 December 2026
+
+The 36 GiB M5 Max Studio (macOS 27.2.1, 18 CPU cores, 32 GPU cores) ran the verified Qwen4-35B-A3B UD-Q4_K_XL pair twice using llama.cpp b13368. Both runs used the Studio’s local hybrid script with the runner from `cdb79b6` and identical settings. The branch packages those settings in [reference.py](scripts/reference.py) for subsequent runs. The native Qwen4 reader was outside these timings. The separate [M4 results](STARTUP.md) used Qwen2.5-Coder-0.5B.
+
+| Metric | Initial | Repeat |
+| --- | ---: | ---: |
+| Short prompt, first byte (56 tokens) | 22.646 s | 20.507 s |
+| Longer prompt, first byte (1,068 tokens) | 22.852 s | 24.094 s |
+| Highest reply RSS across six trials | 20.62 GiB | 19.87 GiB |
+| Synthetic prefill, 512 tokens | 119.19 tok/s | 109.06 tok/s |
+| Synthetic prefill, 3,968 tokens | 162.18 tok/s | 160.58 tok/s |
+| Synthetic decode, 128 tokens | 28.73 tok/s | 27.08 tok/s |
+| Synthetic peak RSS | 20.49 GiB | 19.61 GiB |
+| Additional system swap-outs | 0 MiB | 0 MiB |
+
+First-byte times and throughputs are medians of three trials per case. Decode was 5.7% lower on repeat, within the spread of the initial samples. No code or placement change was under test. Memory pressure stayed normal and swap in use fell from 7,961.94 to 7,897.94 MiB during the repeat. [Sample measurements](benchmarks/qwen4/hybrid.csv) include rounded synthetic samples and median reply measurements from both runs.
+
+All six replies matched their earlier SHA-256 hashes. The short reply included a correct addition function with extra prose. The longer reply used the 96-token budget for planning and omitted the requested tree implementation. Reproducibility alone does not establish answer quality.
 
 ## Run on the Studio
 
 Use a native Apple silicon shell, macOS with Xcode Command Line Tools, Rust 1.98 or newer, Cargo and Python 3.9 or newer. Use the local SSD with around 50 GB free for model files, builds, logs and paging. Start with an idle GPU. Check memory pressure in Activity Monitor during the large run and stop if the machine starts swapping heavily.
 
 ```sh
-gh repo clone bmeddeb/Medusa-Engine ~/Medusa-Engine
+gh repo clone bmeddeb/Medusa-Engine ~/Medusa-Engine -- --branch qwen4-hybrid-loader
 cd ~/Medusa-Engine
 sh scripts/studio.sh --download
 ```
 
-If already cloned, run just the last command from the repository root. The script checks for a Mac Studio with at least 32 GiB. It records the actual chip and OS. It runs one model at a time. The approved Qwen4 download is for the Studio only. It has not been performed on the Air.
+For an existing checkout, use the branch containing the hybrid runner before starting the script. The script checks for a Mac Studio with at least 32 GiB. It records the actual chip and OS. It runs one model at a time. The approved Qwen4 download is for the Studio only. It has not been performed on the Air.
 
 The first run needs internet access for missing Cargo dependencies, the two model sets and the verified [llama.cpp Mac archive](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) (17.6 MB). The CLI benchmarks run with networking and subprocess creation denied. When dependencies, tools and weights are cached, run `CARGO_NET_OFFLINE=true sh scripts/studio.sh` for a disconnected rerun.
 
@@ -42,7 +59,7 @@ python3 -B scripts/reference.py control --fetch-tools
 
 # Studio only, independent Qwen4 reference
 python3 scripts/models.py qwen4 --download
-python3 -B scripts/reference.py qwen4 --fetch-tools
+python3 -B scripts/watch_hybrid.py
 ```
 
 ## Repeat only the hybrid reference
@@ -50,11 +67,13 @@ python3 -B scripts/reference.py qwen4 --fetch-tools
 From the Studio checkout with verified files and the cached b13368 archive, run the following commands. The runner rechecks both shard digests and the tool archive. The Python tests use mocks and require no models.
 
 ```sh
-python3 -B scripts/test_reference.py
-/usr/bin/caffeinate -i python3 -B -u scripts/reference.py qwen4
+python3 -B -m unittest discover -s scripts
+/usr/bin/caffeinate -i python3 -B scripts/watch_hybrid.py
 ```
 
-Compare the printed `target/llama-qwen4.*` results with the [original Studio handoff](https://kite.meddeb.me/kite/projects/81e11d4b-36c4-45f4-920f-755f18ffbdc9/pages/90241edc-331e-4236-945e-533744395114/). The original real-prompt medians were 22.646 and 22.852 seconds to first byte and 11.18 and 18.18 decode tokens/s at 56 and 1,068 input tokens. The highest reply RSS was 20.62 GiB. Synthetic medians were 119.19 and 162.18 prefill tokens/s at 512 and 3,968 input tokens and 28.73 decode tokens/s. Compare these separately. Each trial has a command record in `commands.jsonl`. Check `profile.json`, the swap and VM snapshots in `system.txt`, and the prompt counts, timings and hashes in `replies.csv`. Monitor pressure during the run, since the snapshots only capture the endpoints.
+The [monitor](scripts/watch_hybrid.py) records system pressure, swap usage and cumulative swap-outs every two seconds in `target/hybrid-memory.*.csv`. It stops its benchmark process group if new system swap-outs reach 1 GiB. As an extra precaution, it skips launch under critical pressure and stops after three consecutive critical readings. Other processes can affect those system-wide counters.
+
+Compare the printed `target/llama-qwen4.*` results with the [original Studio handoff](https://kite.meddeb.me/kite/projects/81e11d4b-36c4-45f4-920f-755f18ffbdc9/pages/90241edc-331e-4236-945e-533744395114/). Compare real prompts and synthetic throughput separately. The runner records command arguments in `commands.jsonl`, settings in `profile.json`, swap and VM snapshots in `system.txt`, and prompt counts, timings and hashes in `replies.csv`.
 
 ## Native shard probe
 

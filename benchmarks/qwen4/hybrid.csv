@@ -1,0 +1,11 @@
+run,case,input_tokens,generation_tokens,sample1_tok_s,sample2_tok_s,sample3_tok_s,median_first_byte_ms,median_reply_peak_rss_gib,median_reply_peak_footprint_mib,stdout_sha256
+initial,synthetic_prefill,512,0,111.867,119.194,133.177,,,,
+initial,synthetic_prefill,3968,0,162.184,163.386,159.995,,,,
+initial,synthetic_decode,0,128,24.7362,28.7282,35.4698,,,,
+initial,short,56,,,,,22645.783,19.5203,533.931,13ad123adadcd8ce757dcb1c1160238423658d06f5915a1bf7606d9a8862f7a3
+initial,context,1068,,,,,22852.199,20.3592,544.617,bb3bd63cc79d7b27d2822751372adf8846161e74cddec4c6971d2e80a3b3030a
+repeat,synthetic_prefill,512,0,107.206,109.065,132.207,,,,
+repeat,synthetic_prefill,3968,0,163.093,160.58,158.805,,,,
+repeat,synthetic_decode,0,128,27.0797,26.8377,29.3596,,,,
+repeat,short,56,,,,,20506.887,18.3686,533.791,13ad123adadcd8ce757dcb1c1160238423658d06f5915a1bf7606d9a8862f7a3
+repeat,context,1068,,,,,24094.079,19.6701,541.883,bb3bd63cc79d7b27d2822751372adf8846161e74cddec4c6971d2e80a3b3030a
