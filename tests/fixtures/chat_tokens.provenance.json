@@ -1,0 +1,37 @@
+{
+  "casesSha256": "74e528a6ee2b609a11a627b8b4f932d5f96268755de86c714a7f8807596845d1",
+  "counts": {
+    "empty_and_newlines": 23,
+    "follow_up": 100,
+    "literal_markers": 70,
+    "resumed_history": 66,
+    "single_add": 42,
+    "unicode": 60
+  },
+  "enginePromptBuilderUsed": false,
+  "executableSha256": "2f703c3df01b4353775bbb42c470b7bdd8f501e85df19e4670efea595623eff8",
+  "fixturesSha256": "594cb56b23fe9505825baf772d8be90cae78ae790494df865b380da331b00b89",
+  "libraries": {
+    "libllama-batched-bench-impl.dylib": "93701cfae1b864f0f8ed1b9fe5e3e4dcdfb7dfffc28e24f260cfb222196d47dc",
+    "libllama-bench-impl.dylib": "914d193e77f29d297943892d30dafd3181c6fe9de512d53880ccec322194c10b",
+    "libllama-cli-impl.dylib": "fff95adc1f9765466ab5822b8f693bdfe5eb7bdd217a934716c80b43a783321a",
+    "libllama-common.1.0.0.dylib": "f348cce3cf0b28daa88d11a55ac9d939bc98fc6ec4b847686c3f7ab84612c130",
+    "libllama-completion-impl.dylib": "9ebcf230510bc67ef592b5880e7b22f6dafcbf7d3a5579f6f704fb7ba0c99ab0",
+    "libllama-fit-params-impl.dylib": "696e4c4557d2b7240e772b5689fc1be976346b8882fa688d78e7dc8250fb05b1",
+    "libllama-perplexity-impl.dylib": "3476251197bfd0a0981b1cb7bd3b88cd7a4af6230cdecf14e5d654c6ed7f6414",
+    "libllama-quantize-impl.dylib": "282693a51004b70e6024f20a262e49280ebb9624fb8aaae17eae88ac441daa63",
+    "libllama-server-impl.dylib": "c312e849fb9906caf58cc7d5eb69a532f529cfef8d6d5a2e49b3d2a7e5ebabba",
+    "libllama.1.0.0.dylib": "aef3e6fe2a806c121470e0dfcf98107e8c8f17dea601008bb204619dc7a4e8a1",
+    "libmtmd.1.0.0.dylib": "65115c5e6c1bf6be55a65248d09e6a139e7da95a25970e11fe427d112a1d943e"
+  },
+  "literalPolicy": "Only explicit reference controls are special; all content markers remain ordinary text",
+  "modelSha256": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32",
+  "normalization": "NFC from pinned tokenizer.json, applied by Python unicodedata",
+  "oracle": "llama.cpp tokenizer; vocab only, no inference",
+  "schema": 1,
+  "templateSource": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct/blob/ea3f2471cf1b1f0db85067f1ef93848e38e88c25/tokenizer_config.json",
+  "templateSourceSha256": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4",
+  "tokenizerSha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "unicodeVersion": "13.0.0",
+  "version": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 21.0.0.21000401 for Darwin arm64\n"
+}

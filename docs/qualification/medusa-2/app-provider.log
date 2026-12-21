@@ -1,0 +1,19 @@
+    Blocking waiting for file lock on build directory
+   Compiling medusa v0.7.0-rc.2 (/Volumes/MacHDEXT/Medusa-medusa2-qualification)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[68777]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa` (bin "medusa" test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 13.47s
+     Running unittests src/main.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa-bbed6c6d9c2d4df6)
+
+running 2 tests
+test provider::embedded::tests::only_completed_turns_and_current_prompt_reach_the_model ... ok
+test provider::embedded::tests::unsupported_content_and_routes_fail_before_loading ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 127 filtered out; finished in 0.00s
+

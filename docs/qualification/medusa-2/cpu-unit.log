@@ -1,0 +1,40 @@
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[68029]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.06s
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa_engine-bc996c7e428902c8)
+
+running 19 tests
+test metal::tests::constructor_resource_failure_keeps_its_type ... ok
+test metal::tests::portable_build_is_explicit ... ok
+test metal::tests::reject_before_calling_unavailable_apis_or_indexing ... ok
+test qwen2::tests::mask_respects_cached_prefix ... ok
+test qwen4::tests::non_linear_codes_and_half_scale_cover_both_nibbles ... ok
+test qwen4::tests::rejects_missing_inconsistent_and_corrupt_shards ... ok
+test qwen4::tests::same_size_writes_invalidate_index_and_checked_rows_on_each_shard ... ok
+test qwen4::tests::sparse_table_reads_beyond_four_gib ... ok
+test qwen4::tests::streamed_digest_matches_sha2_across_short_reads_and_chunk_boundaries ... ok
+test qwen4::tests::verifies_and_gathers_rows_in_any_order ... ok
+test split::tests::rejects_invalid_tensor_layouts ... ok
+test split::tests::rejects_truncated_or_invalid_headers_and_missing_tensor_bytes ... ok
+test split::tests::rejects_wrong_split_identity_or_impossible_totals ... ok
+test split::tests::second_shard_iq4_nl_uses_disk_rows_and_custom_alignment ... ok
+test tests::chat_matches_independent_token_fixtures ... single_add: 42 independently matched input IDs
+follow_up: 100 independently matched input IDs
+resumed_history: 66 independently matched input IDs
+unicode: 60 independently matched input IDs
+literal_markers: 70 independently matched input IDs
+empty_and_newlines: 23 independently matched input IDs
+ok
+test tests::chat_preserves_roles_and_literal_delimiters ... ok
+test tests::control_tokens_in_content_cannot_end_a_turn ... ok
+test tests::enforce_context_before_allocating ... ok
+test tests::missing_model_is_a_local_error ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+

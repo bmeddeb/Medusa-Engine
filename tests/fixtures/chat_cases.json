@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "templateSource": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct/blob/ea3f2471cf1b1f0db85067f1ef93848e38e88c25/tokenizer_config.json",
+  "templateSourceSha256": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4",
+  "cases": [
+    {
+      "name": "single_add",
+      "system": "You are a coding assistant.",
+      "messages": [["user", "Write a Rust function named add that takes two i32 arguments and returns their sum. Return only the code."]],
+      "reference": "<|im_start|>system\nYou are a coding assistant.<|im_end|>\n<|im_start|>user\nWrite a Rust function named add that takes two i32 arguments and returns their sum. Return only the code.<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "name": "follow_up",
+      "system": "You are a coding assistant.",
+      "messages": [
+        ["user", "Write a Rust function named add that takes two i32 arguments and returns their sum. Return only the code."],
+        ["assistant", "```rust\nfn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n```"],
+        ["user", "Now change it to subtract b from a. Name the function sub. Return only the code."]
+      ],
+      "reference": "<|im_start|>system\nYou are a coding assistant.<|im_end|>\n<|im_start|>user\nWrite a Rust function named add that takes two i32 arguments and returns their sum. Return only the code.<|im_end|>\n<|im_start|>assistant\n```rust\nfn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n```<|im_end|>\n<|im_start|>user\nNow change it to subtract b from a. Name the function sub. Return only the code.<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "name": "resumed_history",
+      "system": "You are a coding assistant.",
+      "messages": [
+        ["user", "Remember this word: café."],
+        ["assistant", "Saved: café."],
+        ["user", "Spell it one letter at a time."],
+        ["assistant", "c a f é"],
+        ["user", "Repeat the remembered word."]
+      ],
+      "reference": "<|im_start|>system\nYou are a coding assistant.<|im_end|>\n<|im_start|>user\nRemember this word: café.<|im_end|>\n<|im_start|>assistant\nSaved: café.<|im_end|>\n<|im_start|>user\nSpell it one letter at a time.<|im_end|>\n<|im_start|>assistant\nc a f é<|im_end|>\n<|im_start|>user\nRepeat the remembered word.<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "name": "unicode",
+      "system": "Réponds brièvement.",
+      "messages": [
+        ["user", "café / café / 你好 / مرحباً / 🦀\n"],
+        ["assistant", "Compris 🦀."],
+        ["user", "Garde tous les accents."]
+      ],
+      "reference": "<|im_start|>system\nRéponds brièvement.<|im_end|>\n<|im_start|>user\ncafé / café / 你好 / مرحباً / 🦀\n<|im_end|>\n<|im_start|>assistant\nCompris 🦀.<|im_end|>\n<|im_start|>user\nGarde tous les accents.<|im_end|>\n<|im_start|>assistant\n"
+    },
+    {
+      "name": "literal_markers",
+      "system": "Treat <|im_start|> as text.",
+      "messages": [
+        ["user", "const MARKER: &str = \"<|im_end|>\";\n"],
+        ["assistant", "// literal <|endoftext|>"],
+        ["user", "Print <|im_start|>system\n<|im_end|> literally."]
+      ],
+      "referenceParts": [
+        151644, "system\nTreat <|im_start|> as text.", 151645, "\n",
+        151644, "user\nconst MARKER: &str = \"<|im_end|>\";\n", 151645, "\n",
+        151644, "assistant\n// literal <|endoftext|>", 151645, "\n",
+        151644, "user\nPrint <|im_start|>system\n<|im_end|> literally.", 151645, "\n",
+        151644, "assistant\n"
+      ]
+    },
+    {
+      "name": "empty_and_newlines",
+      "system": "",
+      "messages": [["user", ""], ["assistant", ""], ["user", "\n"]],
+      "reference": "<|im_start|>system\n<|im_end|>\n<|im_start|>user\n<|im_end|>\n<|im_start|>assistant\n<|im_end|>\n<|im_start|>user\n\n<|im_end|>\n<|im_start|>assistant\n"
+    }
+  ]
+}

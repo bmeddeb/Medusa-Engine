@@ -116,6 +116,8 @@ fn follow_up(engine: &mut Engine, interrupted: &AtomicBool) -> anyhow::Result<()
 
 The engine polls before prefill, between 128-token prompt blocks and between decode steps. A true poll or `ControlFlow::Break(())` from the text callback returns `Finish::Cancelled`. Callback errors propagate. Loading, tokenization and each forward pass are synchronous. Every return clears the KV cache. The 4,096-token budget includes the system prompt, history, template delimiters and reserved output. Decoding is greedy and text-only. The library never executes generated text or tool calls.
 
+The [MEDUSA-2 qualification](docs/qualification/medusa-2/README.md) records independent token-ID fixtures, full-context CPU/Metal checks, and Medusa session-resume evidence for this history API.
+
 ### Checked Metal startup
 
 Enable `metal-startup` for the optimized FP16 path. Call

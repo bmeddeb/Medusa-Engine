@@ -1,0 +1,105 @@
+   Compiling serde_core v1.0.230
+   Compiling once_cell v1.21.4
+   Compiling serde v1.0.230
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling aho-corasick v1.1.5
+   Compiling smallvec v1.16.6
+   Compiling rustix v1.1.6
+   Compiling errno v0.3.15
+   Compiling allocator-api2 v0.2.22
+   Compiling hashbrown v0.17.2
+   Compiling unicode-normalization-alignments v0.1.12
+   Compiling parking_lot_core v0.9.12
+   Compiling indexmap v2.15.0
+   Compiling parking_lot v0.12.5
+   Compiling synstructure v0.14.0
+   Compiling regex-automata v0.4.19
+   Compiling bytemuck_derive v1.12.1
+   Compiling serde_derive v1.0.230
+   Compiling thiserror-impl v2.0.21
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling darling_core v0.20.11
+   Compiling zerofrom v0.1.8
+   Compiling bytemuck v1.25.2
+   Compiling thiserror v2.0.21
+   Compiling zerocopy-derive v0.8.66
+   Compiling thiserror-impl v1.0.69
+   Compiling enum-as-inner v0.6.1
+   Compiling monostate-impl v0.1.18
+   Compiling zeroize_derive v1.5.0
+   Compiling tempfile v3.27.0
+   Compiling yoke v0.8.4
+   Compiling num-complex v0.4.6
+   Compiling dyn-stack v0.13.2
+   Compiling zeroize v1.9.2
+   Compiling pulp v0.22.3
+   Compiling thiserror v1.0.69
+   Compiling zip v9.9.0
+   Compiling serde_json v1.0.157
+   Compiling hashbrown v0.16.1
+   Compiling monostate v0.1.18
+   Compiling sysctl v0.6.0
+   Compiling darling_macro v0.20.11
+   Compiling zerocopy v0.8.66
+   Compiling darling v0.20.11
+   Compiling derive_builder_core v0.20.2
+   Compiling dary_heap v0.3.9
+   Compiling compact_str v0.9.1
+   Compiling spm_precompiled v0.1.4
+   Compiling safetensors v0.8.0
+   Compiling fancy-regex v0.17.0
+   Compiling regex v1.13.2
+   Compiling derive_builder_macro v0.20.2
+   Compiling derive_builder v0.20.2
+   Compiling ppv-lite86 v0.2.21
+   Compiling ahash v0.8.17
+   Compiling rand_chacha v0.9.0
+   Compiling rand v0.9.5
+   Compiling rand_distr v0.5.1
+   Compiling tokenizers v0.23.2
+   Compiling half v2.7.1
+   Compiling gemm-common v0.19.0
+   Compiling float8 v0.7.0
+   Compiling gemm-f32 v0.19.0
+   Compiling gemm-c64 v0.19.0
+   Compiling gemm-f64 v0.19.0
+   Compiling gemm-c32 v0.19.0
+   Compiling gemm-f16 v0.19.0
+   Compiling gemm v0.19.0
+   Compiling candle-core v0.11.1
+   Compiling candle-nn v0.11.1
+   Compiling medusa-engine v0.1.0 (/Volumes/MacHDEXT/Medusa-Engine-medusa2)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[67573]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 27.42s
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa_engine-bc996c7e428902c8)
+
+running 2 tests
+test tests::chat_matches_independent_token_fixtures ... single_add: 42 independently matched input IDs
+follow_up: 100 independently matched input IDs
+resumed_history: 66 independently matched input IDs
+
+thread 'tests::chat_matches_independent_token_fixtures' (41272979) panicked at src/tests.rs:18:9:
+assertion `left == right` failed: unicode
+  left: [151644, 8948, 198, 84836, 3511, 82, 39468, 4458, 7830, 13, 151645, 198, 151644, 872, 198, 924, 58858, 608, 51950, 608, 220, 108386, 608, 23364, 126860, 124671, 124376, 608, 11162, 99, 222, 198, 151645, 198, 151644, 77091, 198, 1092, 649, 285, 11162, 99, 222, 13, 151645, 198, 151644, 872, 198, 38, 41341, 25642, 3541, 58470, 13, 151645, 198, 151644, 77091, 198]
+ right: [151644, 8948, 198, 84836, 3511, 82, 39468, 4458, 7830, 13, 151645, 198, 151644, 872, 198, 924, 58858, 608, 40930, 53839, 608, 220, 108386, 608, 23364, 126860, 124671, 124376, 608, 11162, 99, 222, 198, 151645, 198, 151644, 77091, 198, 1092, 649, 285, 11162, 99, 222, 13, 151645, 198, 151644, 872, 198, 38, 41341, 25642, 3541, 58470, 13, 151645, 198, 151644, 77091, 198]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test tests::chat_preserves_roles_and_literal_delimiters ... ok
+
+failures:
+
+failures:
+    tests::chat_matches_independent_token_fixtures
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.18s
+
+error: test failed, to rerun pass `--lib`
