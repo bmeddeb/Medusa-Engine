@@ -253,7 +253,8 @@ fn cpu_chat_polls_prefill_and_decode_and_recovers() -> Result<()> {
         },
     )?;
     assert_eq!(full.prompt_tokens, cancelled.prompt_tokens);
-    assert_eq!(full.generated_tokens, polls);
+    // Polling also occurs after sampling, before delivering a token.
+    assert!(polls >= full.generated_tokens);
     assert!(!text.is_empty() && text.starts_with(&partial));
     assert_ne!(full.finish, Finish::Cancelled);
     Ok(())

@@ -1,0 +1,2 @@
+# Preserve raw test and compiler output.
+*.log -whitespace

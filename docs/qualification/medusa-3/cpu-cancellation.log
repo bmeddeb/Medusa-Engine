@@ -1,0 +1,41 @@
+   Compiling medusa-engine v0.1.0 (/Volumes/MacHDEXT/Medusa-Engine-medusa3)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[71103]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1.99s
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa_engine-bc996c7e428902c8)
+
+running 2 tests
+test cancellation::asynchronous_cancellation_and_recovery ... {"stage":"before_prefill","trial":1,"device":"cpu","delayMs":0.404,"settledMs":0.404,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":1,"device":"cpu","delayMs":1159.580,"settledMs":1159.580,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":128,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":1,"device":"cpu","delayMs":393.533,"settledMs":393.533,"promptTokens":42,"generatedTokens":1,"inFlightInputTokens":42,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"decode","trial":1,"device":"cpu","delayMs":11.296,"settledMs":11.296,"promptTokens":42,"generatedTokens":2,"inFlightInputTokens":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"before_prefill","trial":2,"device":"cpu","delayMs":0.409,"settledMs":0.409,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":2,"device":"cpu","delayMs":1158.742,"settledMs":1158.742,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":128,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":2,"device":"cpu","delayMs":393.218,"settledMs":393.218,"promptTokens":42,"generatedTokens":1,"inFlightInputTokens":42,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"decode","trial":2,"device":"cpu","delayMs":11.065,"settledMs":11.065,"promptTokens":42,"generatedTokens":2,"inFlightInputTokens":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"before_prefill","trial":3,"device":"cpu","delayMs":0.404,"settledMs":0.404,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":3,"device":"cpu","delayMs":1158.837,"settledMs":1158.837,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":128,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":3,"device":"cpu","delayMs":394.659,"settledMs":394.659,"promptTokens":42,"generatedTokens":1,"inFlightInputTokens":42,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"decode","trial":3,"device":"cpu","delayMs":11.472,"settledMs":11.472,"promptTokens":42,"generatedTokens":2,"inFlightInputTokens":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+ok
+test cancellation::silent_token_and_error_recovery ... silent-token fixture: id=144841, visible=Some("🎉")
+
+thread 'cancellation::silent_token_and_error_recovery' (41296618) panicked at src/cancellation.rs:264:5:
+fixture must sample an incomplete UTF-8 token
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    cancellation::silent_token_and_error_recovery
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 21.84s
+
+error: test failed, to rerun pass `--lib`

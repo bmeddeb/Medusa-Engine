@@ -212,7 +212,9 @@ impl Engine {
     }
 
     /// Replay the supplied text history, ending in a user message, for each request.
-    /// Poll before each prompt block and decode step, even when no text is emitted.
+    /// Poll before each prompt block and decode step, and after sampling before
+    /// delivering text, even when the tokenizer emits no text. A sampled token
+    /// suppressed by cancellation still counts in generated_tokens.
     /// Either a true poll or a break from the consumer cancels the request.
     pub fn generate_chat(
         &mut self,
@@ -257,17 +259,25 @@ impl Engine {
             let input = Tensor::new(tokens, &self.device)?.unsqueeze(0)?;
             let pos = offset;
             offset += tokens.len();
+            #[cfg(test)]
+            cancellation::forward_started(pos, tokens.len());
             #[cfg(all(feature = "metal-vocab", not(feature = "reference")))]
-            return Ok(self.model.vocab_step(&input, pos, sample)?);
+            let result = self
+                .model
+                .vocab_step(&input, pos, sample)
+                .map_err(Into::into);
             #[cfg(any(not(feature = "metal-vocab"), feature = "reference"))]
-            {
+            let result = (|| -> Result<Option<u32>> {
                 let logits = self.model.forward(&input, pos)?;
                 if sample {
                     Ok(Some(logits.squeeze(0)?.argmax(0)?.to_scalar::<u32>()?))
                 } else {
                     Ok(None)
                 }
-            }
+            })();
+            #[cfg(test)]
+            cancellation::forward_finished(result.as_ref().ok().copied().flatten());
+            result
         };
         let mut blocks = ids.chunks(PREFILL);
         let last = blocks.next_back().context("empty prompt")?;
@@ -282,6 +292,11 @@ impl Engine {
         for count in 1..=limit {
             ensure!(id < VOCAB, "invalid token selected");
             usage.generated_tokens = count;
+            // A signal can arrive during the final prefill or decode forward.
+            // Observe it before delivering that token, including at the limit.
+            if cancelled()? {
+                return Ok(usage);
+            }
             if matches!(id, END_TEXT | IM_END) {
                 usage.finish = Finish::Stop;
                 return Ok(usage);
@@ -305,6 +320,9 @@ impl Engine {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod cancellation;
 
 #[cfg(all(test, feature = "reference"))]
 mod parity {

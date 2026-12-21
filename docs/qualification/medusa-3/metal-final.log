@@ -1,0 +1,32 @@
+   Compiling medusa-engine v0.1.0 (/Volumes/MacHDEXT/Medusa-Engine-medusa3)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[71902]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2.35s
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa_engine-1f2f088895f5e5f1)
+
+running 2 tests
+test cancellation::asynchronous_cancellation_and_recovery ... {"stage":"before_prefill","trial":1,"device":"metal-startup","delayMs":0.487,"settledMs":0.544,"promptTokens":811,"generatedTokens":0,"interruptedForwardInputTokens":0,"submittedInputTokensAtSignal":0,"sampledAfterSignal":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":1,"device":"metal-startup","delayMs":0.865,"settledMs":28.378,"promptTokens":811,"generatedTokens":0,"interruptedForwardInputTokens":128,"submittedInputTokensAtSignal":256,"sampledAfterSignal":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":1,"device":"metal-startup","delayMs":8.618,"settledMs":8.678,"promptTokens":42,"generatedTokens":1,"interruptedForwardInputTokens":42,"submittedInputTokensAtSignal":42,"sampledAfterSignal":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"decode","trial":1,"device":"metal-startup","delayMs":1.405,"settledMs":1.481,"promptTokens":42,"generatedTokens":2,"interruptedForwardInputTokens":1,"submittedInputTokensAtSignal":43,"sampledAfterSignal":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"before_prefill","trial":2,"device":"metal-startup","delayMs":0.397,"settledMs":0.447,"promptTokens":811,"generatedTokens":0,"interruptedForwardInputTokens":0,"submittedInputTokensAtSignal":0,"sampledAfterSignal":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":2,"device":"metal-startup","delayMs":0.225,"settledMs":27.920,"promptTokens":811,"generatedTokens":0,"interruptedForwardInputTokens":128,"submittedInputTokensAtSignal":256,"sampledAfterSignal":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":2,"device":"metal-startup","delayMs":8.609,"settledMs":8.662,"promptTokens":42,"generatedTokens":1,"interruptedForwardInputTokens":42,"submittedInputTokensAtSignal":42,"sampledAfterSignal":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"decode","trial":2,"device":"metal-startup","delayMs":1.342,"settledMs":1.443,"promptTokens":42,"generatedTokens":2,"interruptedForwardInputTokens":1,"submittedInputTokensAtSignal":43,"sampledAfterSignal":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"before_prefill","trial":3,"device":"metal-startup","delayMs":0.397,"settledMs":0.451,"promptTokens":811,"generatedTokens":0,"interruptedForwardInputTokens":0,"submittedInputTokensAtSignal":0,"sampledAfterSignal":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":3,"device":"metal-startup","delayMs":0.237,"settledMs":28.362,"promptTokens":811,"generatedTokens":0,"interruptedForwardInputTokens":128,"submittedInputTokensAtSignal":256,"sampledAfterSignal":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":3,"device":"metal-startup","delayMs":8.547,"settledMs":8.662,"promptTokens":42,"generatedTokens":1,"interruptedForwardInputTokens":42,"submittedInputTokensAtSignal":42,"sampledAfterSignal":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"decode","trial":3,"device":"metal-startup","delayMs":1.341,"settledMs":1.411,"promptTokens":42,"generatedTokens":2,"interruptedForwardInputTokens":1,"submittedInputTokensAtSignal":43,"sampledAfterSignal":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+ok
+test cancellation::silent_token_and_error_recovery ... silent-token fixture: id=9284, visible=None
+immediate mid-prefill reuse, silent cancellation, poll error, emit error, callback break, and output limit: exact same-engine recovery after each exit
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 1.78s
+
