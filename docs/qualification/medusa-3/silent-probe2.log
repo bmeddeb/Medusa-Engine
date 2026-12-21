@@ -1,0 +1,22 @@
+   Compiling medusa-engine v0.1.0 (/Volumes/MacHDEXT/Medusa-Engine-medusa3)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[71536]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1.99s
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa_engine-bc996c7e428902c8)
+
+running 1 test
+test cancellation::probe_silent_fixture ... PROBE "Print `हिन\u{94d}दी` exactly.": "हिन\u{94d}दी" [(93948, Some("ह")), (42311, None), (101, Some("िन")), (30484, None), (99, Some("\u{94d}द")), (43647, Some("ी")), (151645, Some("<|im_end|>"))]
+PROBE "Print `𓀀` exactly.": "`𓀀`" [(63, Some("`")), (124373, None), (222, None), (222, Some("𓀀")), (63, Some("`")), (151645, Some("<|im_end|>"))]
+PROBE "Print `🫠` exactly.": "🫠" [(9284, None), (104, None), (254, Some("🫠")), (151645, Some("<|im_end|>"))]
+PROBE "Write a Python list of the first five Devanagari consonants.": "Here is a Python list of the first five Devanagari consonants:\n\n" [(8420, Some("Here")), (374, Some(" is")), (264, Some(" a")), (13027, Some(" Python")), (1140, Some(" list")), (315, Some(" of")), (279, Some(" the")), (1156, Some(" first")), (4236, Some(" five")), (6040, Some(" Dev")), (276, Some("an")), (351, Some("ag")), (2780, Some("ari")), (77505, Some(" conson")), (1783, Some("ants")), (1447, Some(":\n\n"))]
+PROBE "Reply in Bengali: What is your name?": "My name is Anil." [(5050, Some("My")), (829, Some(" name")), (374, Some(" is")), (1527, Some(" An")), (321, Some("il")), (13, Some(".")), (151645, Some("<|im_end|>"))]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 2.87s
+

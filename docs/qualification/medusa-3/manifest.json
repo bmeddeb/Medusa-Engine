@@ -1,0 +1,102 @@
+{
+  "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)",
+  "engineBase": "b057b547f93ce333a3a112b6fd6b13031929c248",
+  "engineRuntimeCommit": "181d579d58127a316c6da18b82e8b6fd629c45e0",
+  "engineSourceSha256": {
+    "Cargo.lock": "93195ae963d502e3cac768cff8bcbf2736b647b7e8eef1e44acb9f368e589c87",
+    "Cargo.toml": "b6ab588ad847d69c56d3d3f79f83c77faed8ef95624e46e7a54783f55bf81286",
+    "src/cancellation.rs": "80b4b014be2390ef6bb53f26a44e4e973ae8cb331b92eb5718353f1e59b4a1bd",
+    "src/lib.rs": "9cd609863c168cd02fcb92ab02b410aeeea67ef65ad5affbd8ce0ce9ce3024a9",
+    "tests/generation.rs": "4c63d6d167f686e2da270f1cc7fff46daba333edb413a5f241a94a1cc03ba3d9"
+  },
+  "environment": {
+    "RAYON_NUM_THREADS": "4",
+    "TOKENIZERS_PARALLELISM": "false"
+  },
+  "evidenceSha256": {
+    "app-cpu-build.log": "36778f11cf86e20edd931e226b512247ca7aef37a2aca681bd9ca92b67defc38",
+    "app-cpu-integration.log": "b15a0916770a17ec195ad77a22efc4964d46850a3f895f925d5d14689d7f35be",
+    "app-lock.log": "e15877d886ea67d9daf035582dcfa09068cb6a3b575bb1d15d36efa95970b1dd",
+    "app-metal-build.log": "a50bd52671a2880ae7666f2f8ab24a66f3aa9c566c9beaa2e1bfe457e03143f5",
+    "app-metal-integration.log": "06e6b84482cc314a8c56f6b33b415c4f32b6a4ed44fbe3b6f5e3d8f3439714a7",
+    "app-unit.log": "e417ec3e150618b3c63b9b48d787e26c7ee50df0bc976f788f1a4e940fab1c30",
+    "before-cpu.log": "1475d8f82162682e172e092fc4f072e9d7c4a087eb3d06fc507b176237cd7861",
+    "cancellation.jsonl": "78dcdc9e6748fddcc34200cbf0529779ee7eb2331b98f013c3d610565dde064e",
+    "clippy.log": "bce4ec181224f494374ad37d88eaad218d7b23edab195390a79f6647bfc199af",
+    "cpu-cancellation.log": "544602daceb6117e8a49756fd108e75dd4f90da28257256f542f8cf3d1e13d6d",
+    "cpu-final.log": "780a6d40310751069939143663ba02a06038e33ce55281668b45469f7a32d0f1",
+    "cpu-regression.log": "a8f4ee21a575d934e124f37106f22e1771d5490e7d5e6fb8456deb882fa3342d",
+    "metal-cancellation.log": "3a03ef82c4b7d43ece362f5c8193861574663bc1e37c8f951bccf94ebbaece79",
+    "metal-final.log": "faf516b28ef8f05ae42019c978197e5ab969dfb7533f22c812194cfbc1b6f8d0",
+    "metal-regression.log": "ea2d06fdc59ecfdfc8b9c7e3cc808122c4fa61bed1b64ea849c15120de260e48",
+    "silent-probe.log": "8bfa6b458ca7c1c29036ddf3474688ea9bee5100b523f4fd0b367ab8b1d07dfe",
+    "silent-probe2.log": "835f8da18c4d0fa52bd8b58e42a0c3250083d5358437247415134e29f848f45b",
+    "terminal-final.jsonl": "c68285079e43e4b5d5ca2bedfd50af63ae8cb8771bacaf70987c7ca3658e686c",
+    "terminal-final.log": "b866ef349423dc362432f181c830bb70f1ff1df7e3315028a11f9818acf171d6",
+    "terminal-initial.jsonl": "9964675b96ab3e5ae310384ec2f38bfaaf92f36fd0fe513f998ce9a8065e9ff9",
+    "terminal.log": "d9829fbbc4716482bf1eb2f8aacf49b2381abbae8b7eeda52d079ed3879c3a08"
+  },
+  "executables": {
+    "cpu-final": {
+      "name": "medusa_engine-bc996c7e428902c8",
+      "sha256": "30c8517140ec7b84200517026bc079876886ed1c7bd68b00c8102d35efecc145"
+    },
+    "medusa-cpu": {
+      "name": "medusa3-app-cpu",
+      "sha256": "afc051053906e18e2a0d25bfe6081e7a38c4754d15e02280f0bb6fa16d216d52"
+    },
+    "medusa-metal": {
+      "name": "medusa3-app-metal",
+      "sha256": "8baf424bb63991ab57e0c9f4a6850da53f4443482d5ed87a385415b46262158b"
+    },
+    "metal-final": {
+      "name": "medusa_engine-1f2f088895f5e5f1",
+      "sha256": "8c7c1a24bb1d4e04607920dab04c17c7ea60d3141a69ad97eaee687ff0737d7d"
+    }
+  },
+  "hardware": "Apple M5 Max",
+  "limitations": [
+    "Measurements are observations rather than latency guarantees. CPU forward calls are not preempted.",
+    "Metal can return before queued GPU work completes. Host traces do not count GPU kernels; the separate completion fence reports the tail.",
+    "The production callback is synchronous. Measured trials had no chunks after the flag; arbitrary timing between polls and callback delivery remains cooperative.",
+    "Both legacy embedded integration runs select CPU. Only explicit terminal routes and native Metal tests establish active Metal coverage.",
+    "The initial silent fixture and initial terminal assertion failed and were corrected; retained diagnostic logs are not passing qualification.",
+    "The installed rust-objcopy lacks libLLVM.dylib. Stripping warned, but compilation and execution passed."
+  ],
+  "medusaBuildCommit": "2d19867ad6a1effcf39bb048796a1d05c2784167",
+  "medusaQualificationCommit": "9d745f525a5905d4c48c9be3cda3185e78ea664e",
+  "medusaSourceSha256": {
+    "Cargo.lock": "d1014760973ca07f2e4b86aa5decd218f3b0057c2101c0db2f02caec46f7ae4b",
+    "Cargo.toml": "7bf1d303c456c311f00801ea7592a4a04e27d0466b57d7cd9de6d14701f71700",
+    "tests/bench_cancel.py": "06f344ce18f614389821188a66548342756446e9c96d65928c0e9bd6bfa49c20",
+    "tests/embedded.py": "b36da3c320ca55b02232e8e0f9c02e444a7bc75cb3a4ba3ba627ce08032c86bd",
+    "tests/qualify_cancel.py": "61bd064de1901cc99791cd9895020355ca77473f85d9e98101f2e33cefbd39f3"
+  },
+  "model": {
+    "bytes": 491400064,
+    "sha256": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32"
+  },
+  "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131",
+  "recordedAt": "2026-12-21T20:09:10.483053+00:00",
+  "results": {
+    "asynchronousTrials": 24,
+    "clippy": "passed",
+    "cpuRegressionGeneration": 4,
+    "cpuRegressionUnit": 19,
+    "explicitCpuMetalTerminalTrials": 16,
+    "format": "passed",
+    "medusaLegacyCpuBuildTests": 10,
+    "medusaLegacyMetalEnabledBuildCpuRouteTests": 10,
+    "medusaWorkspaceIgnored": 3,
+    "medusaWorkspacePassed": 145,
+    "metalRegressionGeneration": 4,
+    "metalRegressionUnit": 39,
+    "qualificationTestsPerDevice": 2
+  },
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)\nbinary: rustc\ncommit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea\ncommit-date: 2026-08-18\nhost: aarch64-apple-darwin\nrelease: 1.98.0\nLLVM version: 22.1.8",
+  "schema": 1,
+  "tokenizer": {
+    "bytes": 7031645,
+    "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  }
+}

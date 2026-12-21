@@ -1,0 +1,12 @@
+1 cpu regular prefill
+1 metal regular prefill
+Traceback (most recent call last):
+  File "/Volumes/MacHDEXT/Medusa-medusa3/tests/qualify_cancel.py", line 37, in <module>
+    main()
+  File "/Volumes/MacHDEXT/Medusa-medusa3/tests/qualify_cancel.py", line 31, in main
+    row = sample(args, device, mode, stage, controls[device])
+  File "/Volumes/MacHDEXT/Medusa-medusa3/tests/bench_cancel.py", line 150, in sample
+    require(usage["input"] >= 1500 and usage["output"] == 0 and not prefix, "missed prefill")
+  File "/Volumes/MacHDEXT/Medusa-medusa3/tests/bench_cancel.py", line 35, in require
+    raise RuntimeError(detail)
+RuntimeError: missed prefill

@@ -1,0 +1,235 @@
+   Compiling pi-core v0.2.0 (/Volumes/MacHDEXT/Medusa-medusa3/core)
+   Compiling medusa v0.7.0-rc.2 (/Volumes/MacHDEXT/Medusa-medusa3)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[72492]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa` (bin "medusa") generated 1 warning
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[72600]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `pi-core` (lib test) generated 1 warning
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[72603]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa` (test "engine") generated 1 warning
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[72614]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa` (test "session") generated 1 warning
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[72616]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa` (test "cli") generated 1 warning
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[72669]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa` (bin "medusa" test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 7.07s
+     Running unittests src/main.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa-c300cb0eb2a998c6)
+
+running 129 tests
+test catalog::cache::pull::tests::acceptance::full_size_qwen_over_loopback ... ignored, set MEDUSA_TEST_QWEN_DIR to an existing verified pair
+test catalog::cache::pull::tests::decline_offline_preview_and_no_space_never_construct_a_client ... ok
+test catalog::cache::pull::tests::cancellation_during_plan_does_not_open_the_cache ... ok
+test catalog::cache::tests::pre_cancelled_operations_have_no_side_effects ... ok
+test catalog::cache::tests::verification_is_read_only_cancellable_and_checks_digests ... ok
+test catalog::cache::transport::tests::only_strong_tags_can_be_replayed ... ok
+test catalog::cache::transport::tests::range_and_length_must_both_match_the_pinned_size ... ok
+test catalog::cache::transport::tests::redirects_are_checked_before_following ... ok
+test catalog::command::tests::device_is_an_embedded_inference_option_and_respects_prompt_escapes ... ok
+test catalog::command::tests::explicit_run_selects_once_and_keeps_the_prompt_verbatim ... ok
+test catalog::command::tests::model_removal_requires_id_and_respects_confirmation_flags ... ok
+test catalog::command::tests::only_a_leading_unescaped_run_is_a_command ... ok
+test catalog::command::tests::prompt_escapes_and_option_values_do_not_trigger_cache_changes ... ok
+test catalog::command::tests::pull_requires_one_pinned_id_and_explicit_flags ... ok
+test catalog::cache::tests::competing_writer_fails_then_retries_and_reuses_without_space ... ok
+test catalog::memory::tests::compare_one_device_at_a_time_only_before_loading ... ok
+test catalog::memory::tests::distinguish_zero_unknown_and_low_physical_ram ... ok
+test catalog::system::tests::available_ram_preserves_low_and_zero_readings ... ok
+test catalog::system::tests::byte_counts_distinguish_full_volumes_from_errors ... ok
+test catalog::system::tests::host_memory_snapshot_fits_physical_ram ... ok
+test catalog::cache::pull::tests::rechecks_reuse_and_rejects_unrequested_staging_neighbors ... ok
+test catalog::diagnostics::tests::unavailable_capacity_is_not_reported_as_zero ... ok
+test catalog::system::tests::missing_cache_uses_existing_parent_without_creating_it ... ok
+test coding::edit::tests::create_is_explicit_and_parameters_are_strict ... ok
+test coding::edit::tests::exact_edits_preserve_bytes_and_unrelated_dirty_hunks ... ok
+test coding::edit::tests::refuses_missing_ambiguous_overlapping_fuzzy_and_oversized_edits ... ok
+test coding::journal::tests::journal_schema_rejects_payloads_authority_and_unsafe_paths ... ok
+test coding::journal::tests::recovery_uses_latest_observation_without_restoring_authority ... ok
+test coding::review::tests::approval_consumed_before_executor_even_on_failure ... ok
+test coding::review::tests::changed_binding_and_expired_review_fail_closed ... ok
+test coding::review::tests::decisions_are_strict_and_terminal_preview_is_reversible ... ok
+test coding::review::tests::refusal_unmatched_cancel_and_late_responses_never_execute ... ok
+test coding::tasks::output::tests::bounded_stream_tail_and_split_summaries ... ok
+test catalog::cache::pull::tests::refuses_replaced_prefix_before_truncation_or_append ... ok
+test catalog::cache::tests::refuses_swapped_staging_file_before_publication ... ok
+test catalog::cache::pull::tests::cancellation_unblocks_a_stalled_request_and_releases_the_lock ... ok
+test catalog::tests::incomplete_installation_is_distinct_from_an_empty_directory ... ok
+test catalog::cache::pull::tests::worker_cancellation_before_final_verification_leaves_a_reusable_stage ... ok
+test catalog::tests::equal_size_needs_a_digest_and_non_files_are_rejected ... ok
+test catalog::cache::pull::tests::malformed_ranges_never_overwrite_the_saved_prefix ... ok
+test coding::workspace::mutation::tests::grants_protected_tests_and_custom_paths_are_immutable ... ok
+test catalog::cache::tests::cancellation_on_last_import_chunk_or_removal_confirmation_preserves_cache ... ok
+test catalog::cache::pull::tests::failed_repair_preserves_live_files_and_never_follows_staging_links ... ok
+test catalog::cache::tests::refuses_changed_target_after_consent_and_linked_ancestors ... ok
+test extensions::anthropic::tests::messages_transport_validates_boundaries ... ok
+test extensions::compat::tests::bad_destinations_and_incomplete_streams_do_not_execute ... ok
+test extensions::compat::tests::responses_tool_roundtrip_preserves_call_ids_and_arguments ... ok
+test catalog::cache::tests::insufficient_space_and_failed_writes_leave_nothing_visible ... ok
+test extensions::compat::tests::unselected_provider_is_offline ... ok
+test extensions::compat::tests::upstream_gitlab_routes_all_models_to_mock ... ignored, Requires PI_EXAMPLES containing the GitLab Duo TypeScript provider
+test catalog::cache::pull::tests::weak_validator_forces_a_fresh_request_and_redirects_are_checked ... ok
+test extensions::anthropic::tests::constructor_and_cancelled_request_do_not_open_a_connection ... ok
+test extensions::compat::tests::token_and_both_streams_use_mock_transport ... ok
+test extensions::native::tests::unsupported_exports_fail_at_link_time ... ok
+test coding::workspace::mutation::tests::atomic_create_never_replaces_a_concurrent_creator ... ok
+test catalog::cache::pull::tests::cancel_then_resume_in_a_new_process ... ok
+test catalog::cache::tests::candidate_transactions_never_replace_or_remove_the_default_pair ... ok
+test extensions::native::tests::imported_helpers_and_duration ... ok
+test coding::workspace::tests::navigation_grants_and_literal_names ... ok
+test coding::workspace::tests::limits_are_hard_and_reported ... ok
+test history::tests::resume_chooses_active_branch_and_last_edit ... ok
+test local_only::tests::kernel_rejects_sockets_and_children ... ignored, requires macOS sandbox installation and a loopback listener
+test provider::device::tests::cancellation_and_a_failed_cpu_load_both_stop_the_retry ... ok
+test provider::device::tests::cpu_is_the_default_and_never_probes_metal ... ok
+test provider::device::tests::only_auto_retries_known_setup_errors_after_releasing_resources ... ok
+test provider::device::tests::ordinary_errors_are_never_retry_signals ... ok
+test coding::workspace::tests::pinned_root_and_parent_swaps_never_reopen_outside_paths ... ok
+test provider::embedded::protocol::tests::byte_limits_include_wire_whitespace_and_decoded_utf8 ... ok
+test catalog::cache::tests::full_pair_exchange_never_sweeps_unknown_files_or_old_staging ... ok
+test catalog::cache::tests::repair_preserves_verified_sibling_and_neighbors_even_on_abort ... ok
+test extensions::native::tests::filesystem_path_and_watch ... ok
+test provider::embedded::protocol::tests::instructions_and_final_cannot_introduce_a_tool ... ok
+test provider::embedded::protocol::tests::each_tool_requires_the_exact_fields_and_a_live_allowlist ... ok
+test extensions::tests::tool_veto_and_errors_stop_dispatch ... ok
+test provider::embedded::protocol::tests::no_truncation_mixed_output_duplicate_keys_or_positional_arrays ... ok
+test provider::embedded::protocol::tests::literal_paths_bounded_patterns_and_named_tasks_only ... ok
+test provider::embedded::read::tests::complete_bytes_are_insufficient_without_a_normal_stop_and_live_request ... ok
+test provider::embedded::read::tests::only_a_matching_live_result_can_supply_the_answer ... ok
+test provider::embedded::read::tests::only_one_complete_named_object_and_the_exact_permit ... ok
+test extensions::tests::tool_schema_and_async_execution ... ok
+test coding::workspace::tests::approval_snapshots_detect_changes_and_reject_rebound_roots ... ok
+test extensions::tests::event_chains_across_modules_and_unsubscribes ... ok
+test provider::embedded::recording::tests::intersection_is_enforced_both_in_prompt_and_at_dispatch ... ok
+test provider::embedded::recording::tests::cancellation_and_elapsed_time_are_checked_across_boundaries ... ok
+test provider::embedded::recording::tests::budgets_include_the_next_request_before_any_dispatch ... ok
+test provider::embedded::recording::tests::incomplete_malformed_forged_or_unmatched_requests_do_not_dispatch ... ok
+test provider::embedded::recording::tests::prose_and_explicit_literal_json_never_turn_into_calls ... ok
+test provider::embedded::recording::tests::split_utf8_arguments_and_call_shaped_final_are_literal_data ... ok
+test coding::workspace::mutation::tests::post_publication_failure_reports_applied_without_rollback ... ok
+test provider::embedded::tests::only_completed_turns_and_current_prompt_reach_the_model ... ok
+test provider::embedded::tests::unsupported_content_and_routes_fail_before_loading ... ok
+test provider::profile_auth_tests::provider_credentials_stay_with_their_configured_endpoint ... ok
+test provider::route::tests::display_uses_only_origin_and_never_prints_failed_input ... ok
+test provider::route::tests::only_loopback_is_local ... ok
+test tools::tests::definitions_are_pi_tool_declarations ... ok
+test tools::tests::permitted_paths_are_literal_and_relative ... ok
+test provider::embedded::recording::tests::serial_repair_uses_real_results_preserves_roles_and_fresh_ids ... ok
+test provider::embedded::recording::tests::no_progress_replay_and_error_budget_end_the_loop ... ok
+test extensions::tests::failed_load_is_atomic ... ok
+test transpile::tests::type_only_and_aliased_imports ... ok
+test transpile::tests::unsupported_runtime_imports_fail_at_load ... ok
+test tui::editor::tests::a_pasted_tab_keeps_its_value_but_moves_the_caret_four_columns ... ok
+test transpile::tests::imported_component_field_shadows_inherited_setter ... ok
+test tui::editor::tests::editing_and_wrapping_keep_unicode_clusters_intact ... ok
+test tui::editor::tests::history_preserves_unfinished_prompt ... ok
+test extensions::tests::command_widgets_and_confirm ... ok
+test tui::review::tests::rejected_text_roundtrips_without_terminal_controls_or_bare_host_lines ... ok
+test tui::models::tests::narrow_routes_keep_the_destination_and_respect_cell_width ... ok
+test tui::setup::tests::confirmation_stays_visible_while_reviewing_wrapped_details ... ok
+test tui::tests::scrollback_preserves_the_end_of_a_long_line ... ok
+test tui::tests::terminal_controls_never_cross_into_rows ... ok
+test tui::tests::wide_cells_are_never_split ... ok
+test tui::setup::tests::all_screens_fit_even_with_wide_graphemes_and_tiny_windows ... ok
+test tui::models::tests::embedded_device_survives_narrow_footers_and_picker_rows ... ok
+test extensions::tests::upstream_examples ... ok
+test tools::tests::permitted_reads_share_text_formatting_but_never_try_alternate_names ... ok
+test coding::workspace::tests::rejects_aliases_links_special_files_and_excluded_paths ... ok
+test tools::tests::native_search_respects_dotfiles_gitignore_and_context ... ok
+test tools::tests::read_limits_and_offsets_cover_empty_and_oversized_lines ... ok
+test tools::tests::permitted_reads_check_all_bytes_before_returning_text ... ok
+test tools::tests::permitted_reads_do_not_follow_links_or_reopen_a_replaced_file ... ok
+test tools::tests::fuzzy_matching_changes_only_the_targeted_lines ... ok
+test tools::tests::ambiguity_overlap_or_a_missing_edit_leaves_the_file_unchanged ... ok
+test tools::tests::preserves_mixed_endings_bom_and_simultaneous_offsets ... ok
+test coding::workspace::mutation::tests::publishes_exact_bytes_and_preserves_permissions ... ok
+test tools::tests::bash_combines_output_reports_nonzero_and_enforces_timeout ... ok
+test extensions::native::tests::exec_exit_timeout_truncation_and_separate_streams ... ok
+test catalog::cache::pull::tests::ignored_ranges_and_changed_validators_restart_without_appending ... ok
+test coding::workspace::mutation::tests::failures_cancellation_and_changed_snapshots_clean_staging ... ok
+
+test result: ok. 126 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/cli.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/cli-0446a02ac64581bd)
+
+running 7 tests
+test rpc_distinguishes_handled_commands_and_transformed_prompts ... ok
+test resume_preserves_existing_data_and_refuses_corruption ... ok
+test unavailable_local_candidates_cannot_become_http_models ... ok
+test executable_alone_handles_print_pipes_and_json ... ok
+test upstream_tools_and_permission_checks ... ok
+test node_dependent_extensions_stop_at_load ... ok
+test subagent_cli_reads_temporary_instructions_and_thinking ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/engine.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/engine-d3f0bca4f434cdc9)
+
+running 4 tests
+test errors_end_the_run_without_draining_queues_even_if_the_hook_wants_to_continue ... ok
+test parallel_batch_excludes_blocked_calls_and_preserves_source_order ... ok
+test truncation_skips_both_preparation_and_execution ... ok
+test serial_tool_forces_whole_batch_to_run_in_sequence ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/session.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/session-e27ab8984267736a)
+
+running 6 tests
+test session_navigation_cannot_bypass_a_pending_tool_gate ... ok
+test command_can_await_cancellation_and_then_replace_the_session ... ok
+test fork_preserves_source_and_active_branch ... ok
+test compaction_callbacks_retain_the_latest_turn ... ok
+test session_metadata_survives_resume_without_entering_context ... ok
+test rpc_session_cursors_tree_metadata_fork_clone_and_switch ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/pi_core-fbf214c3551bc6e4)
+
+running 2 tests
+test session::tests::corrupt_parent_links_cannot_hang_the_terminal ... ok
+test session::tests::selection_respects_branch_compaction_and_edit_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests pi_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

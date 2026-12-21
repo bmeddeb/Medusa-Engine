@@ -1,0 +1,41 @@
+   Compiling medusa-engine v0.1.0 (/Volumes/MacHDEXT/Medusa-Engine-medusa3)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[71225]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2.36s
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa_engine-1f2f088895f5e5f1)
+
+running 2 tests
+test cancellation::asynchronous_cancellation_and_recovery ... {"stage":"before_prefill","trial":1,"device":"metal-startup","delayMs":0.472,"settledMs":0.529,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":1,"device":"metal-startup","delayMs":0.834,"settledMs":28.260,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":128,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":1,"device":"metal-startup","delayMs":8.589,"settledMs":8.660,"promptTokens":42,"generatedTokens":1,"inFlightInputTokens":42,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"decode","trial":1,"device":"metal-startup","delayMs":1.407,"settledMs":1.478,"promptTokens":42,"generatedTokens":2,"inFlightInputTokens":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"before_prefill","trial":2,"device":"metal-startup","delayMs":0.387,"settledMs":0.434,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":2,"device":"metal-startup","delayMs":0.234,"settledMs":28.006,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":128,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":2,"device":"metal-startup","delayMs":8.635,"settledMs":8.694,"promptTokens":42,"generatedTokens":1,"inFlightInputTokens":42,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"decode","trial":2,"device":"metal-startup","delayMs":1.396,"settledMs":1.486,"promptTokens":42,"generatedTokens":2,"inFlightInputTokens":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"before_prefill","trial":3,"device":"metal-startup","delayMs":0.386,"settledMs":0.434,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":3,"device":"metal-startup","delayMs":0.235,"settledMs":28.435,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":128,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":3,"device":"metal-startup","delayMs":8.620,"settledMs":8.695,"promptTokens":42,"generatedTokens":1,"inFlightInputTokens":42,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"decode","trial":3,"device":"metal-startup","delayMs":1.323,"settledMs":1.402,"promptTokens":42,"generatedTokens":2,"inFlightInputTokens":1,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+ok
+test cancellation::silent_token_and_error_recovery ... silent-token fixture: id=144841, visible=Some("🎉")
+
+thread 'cancellation::silent_token_and_error_recovery' (41296878) panicked at src/cancellation.rs:264:5:
+fixture must sample an incomplete UTF-8 token
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    cancellation::silent_token_and_error_recovery
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 46 filtered out; finished in 1.40s
+
+error: test failed, to rerun pass `--lib`

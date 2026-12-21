@@ -1,0 +1,204 @@
+   Compiling medusa-engine v0.1.0 (/Volumes/MacHDEXT/Medusa-Engine-medusa3)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[71902]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (lib test) generated 1 warning
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[72309]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (bin "medusa-engine") generated 1 warning
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[72315]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (test "generation") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2.40s
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa_engine-1f2f088895f5e5f1)
+
+running 39 tests
+test gemv_pairs::attention_matches_vocab_through_context_limit ... ok
+test gemv_pairs::block_cache_matches_kquants_at_boundaries ... at 1 tokens, block delta 0.0000076293945
+at 128 tokens, block delta 0.000012874603
+at 255 tokens, block delta 0.000024318695
+at 256 tokens, block delta 0.000012040138
+at 257 tokens, block delta 0.000021517277
+at 385 tokens, block delta 0.000015497208
+at 513 tokens, block delta 0.000014305115
+at 641 tokens, block delta 0.0000243783
+at 769 tokens, block delta 0.000012874603
+at 897 tokens, block delta 0.000030517578
+at 1023 tokens, block delta 0.000016212463
+at 1024 tokens, block delta 0.000025749207
+at 1025 tokens, block delta 0.000029981136
+at 1026 tokens, block delta 0.000021457672
+at 1 tokens, block delta 0.0000076293945
+at 2 tokens, block delta 0.000007748604
+ok
+test gemv_pairs::vocab_samples_only_the_last_prefill_chunk ... ok
+test metal::tests::constructor_resource_failure_keeps_its_type ... ok
+test metal::tests::reject_before_calling_unavailable_apis_or_indexing ... ok
+test qwen2::blocks::prefill::tests::prompt_swiglu_matches_candle_bits ... ok
+test qwen2::blocks::prompt_qkv::tests::prompt_qkv_matches_candle_bits ... ok
+test qwen2::blocks::tests::cache_keeps_both_heads_to_context_limit ... ok
+test qwen2::blocks::tests::compressed_cache_matches_rounded_reference ... at 1 keys, reserved=false, FP16 attention delta 0
+at 2 keys, reserved=false, FP16 attention delta 0.0000013932586
+at 7 keys, reserved=false, FP16 attention delta 0.0000026375055
+at 8 keys, reserved=false, FP16 attention delta 0.0000044107437
+at 9 keys, reserved=false, FP16 attention delta 0.0000044107437
+at 31 keys, reserved=false, FP16 attention delta 0.0000118762255
+at 127 keys, reserved=false, FP16 attention delta 0.000007428229
+at 128 keys, reserved=false, FP16 attention delta 0.000007428229
+at 129 keys, reserved=false, FP16 attention delta 0.000007428229
+at 255 keys, reserved=false, FP16 attention delta 0.0000053048134
+at 256 keys, reserved=false, FP16 attention delta 0.0000053048134
+at 257 keys, reserved=false, FP16 attention delta 0.000005275011
+at 511 keys, reserved=false, FP16 attention delta 0.000004053116
+at 512 keys, reserved=false, FP16 attention delta 0.000004053116
+at 513 keys, reserved=false, FP16 attention delta 0.000004053116
+at 1023 keys, reserved=false, FP16 attention delta 0.0000033974648
+at 1024 keys, reserved=false, FP16 attention delta 0.00000333786
+at 1025 keys, reserved=false, FP16 attention delta 0.00000333786
+at 2048 keys, reserved=false, FP16 attention delta 0.000002026558
+at 2049 keys, reserved=false, FP16 attention delta 0.0000019967556
+at 3968 keys, reserved=false, FP16 attention delta 0.0000020340085
+at 4095 keys, reserved=false, FP16 attention delta 0.0000019967556
+at 4096 keys, reserved=false, FP16 attention delta 0.0000019967556
+at 1 keys, reserved=true, FP16 attention delta 0
+at 2 keys, reserved=true, FP16 attention delta 0.0000013932586
+at 7 keys, reserved=true, FP16 attention delta 0.0000026375055
+at 8 keys, reserved=true, FP16 attention delta 0.0000044107437
+at 9 keys, reserved=true, FP16 attention delta 0.0000044107437
+at 31 keys, reserved=true, FP16 attention delta 0.0000118762255
+at 127 keys, reserved=true, FP16 attention delta 0.000007428229
+at 128 keys, reserved=true, FP16 attention delta 0.000007428229
+at 129 keys, reserved=true, FP16 attention delta 0.000007428229
+at 255 keys, reserved=true, FP16 attention delta 0.0000053048134
+at 256 keys, reserved=true, FP16 attention delta 0.0000053048134
+at 257 keys, reserved=true, FP16 attention delta 0.000005275011
+at 511 keys, reserved=true, FP16 attention delta 0.000004053116
+at 512 keys, reserved=true, FP16 attention delta 0.000004053116
+at 513 keys, reserved=true, FP16 attention delta 0.000004053116
+at 1023 keys, reserved=true, FP16 attention delta 0.0000033974648
+at 1024 keys, reserved=true, FP16 attention delta 0.00000333786
+at 1025 keys, reserved=true, FP16 attention delta 0.00000333786
+at 2048 keys, reserved=true, FP16 attention delta 0.000002026558
+at 2049 keys, reserved=true, FP16 attention delta 0.0000019967556
+at 3968 keys, reserved=true, FP16 attention delta 0.0000020340085
+at 4095 keys, reserved=true, FP16 attention delta 0.0000019967556
+at 4096 keys, reserved=true, FP16 attention delta 0.0000019967556
+ok
+test qwen2::blocks::tests::grouped_attention_and_kv_growth ... at 256 keys, reserved=false, attention delta 0.000000834465
+at 257 keys, reserved=false, attention delta 0.000000834465
+at 258 keys, reserved=false, attention delta 0.00000086426735
+at 259 keys, reserved=false, attention delta 0.000000834465
+at 260 keys, reserved=false, attention delta 0.000000834465
+at 261 keys, reserved=false, attention delta 0.000000834465
+at 262 keys, reserved=false, attention delta 0.00000086426735
+at 263 keys, reserved=false, attention delta 0.00000077812
+at 511 keys, reserved=false, attention delta 0.0000007599592
+at 512 keys, reserved=false, attention delta 0.00000078231096
+at 513 keys, reserved=false, attention delta 0.0000007748604
+at 1023 keys, reserved=false, attention delta 0.00000067800283
+at 1024 keys, reserved=false, attention delta 0.0000007003546
+at 1025 keys, reserved=false, attention delta 0.0000007003546
+at 1054 keys, reserved=false, attention delta 0.0000006556511
+at 2048 keys, reserved=false, attention delta 0.0000004377216
+at 2049 keys, reserved=false, attention delta 0.00000042188913
+at 3968 keys, reserved=false, attention delta 0.000000404194
+at 4095 keys, reserved=false, attention delta 0.00000040978193
+at 4096 keys, reserved=false, attention delta 0.00000040605664
+at 256 keys, reserved=true, attention delta 0.000000834465
+at 257 keys, reserved=true, attention delta 0.000000834465
+at 258 keys, reserved=true, attention delta 0.00000086426735
+at 259 keys, reserved=true, attention delta 0.000000834465
+at 260 keys, reserved=true, attention delta 0.000000834465
+at 261 keys, reserved=true, attention delta 0.000000834465
+at 262 keys, reserved=true, attention delta 0.00000086426735
+at 263 keys, reserved=true, attention delta 0.00000077812
+at 511 keys, reserved=true, attention delta 0.0000007599592
+at 512 keys, reserved=true, attention delta 0.00000078231096
+at 513 keys, reserved=true, attention delta 0.0000007748604
+at 1023 keys, reserved=true, attention delta 0.00000067800283
+at 1024 keys, reserved=true, attention delta 0.0000007003546
+at 1025 keys, reserved=true, attention delta 0.0000007003546
+at 1054 keys, reserved=true, attention delta 0.0000006556511
+at 2048 keys, reserved=true, attention delta 0.0000004377216
+at 2049 keys, reserved=true, attention delta 0.00000042188913
+at 3968 keys, reserved=true, attention delta 0.000000404194
+at 4095 keys, reserved=true, attention delta 0.00000040978193
+at 4096 keys, reserved=true, attention delta 0.00000040605664
+ok
+test qwen2::gemv::tests::bad_shader_and_missing_symbol_are_pipeline_errors ... ok
+test qwen2::gemv::tests::down_projections_match_candle ... ok
+test qwen2::gemv::tests::only_known_shader_errors_allow_fallback ... ok
+test qwen2::gemv::tests::packed_blocks_match_candle ... Q5_0 offset 0 length 1 max error 0
+Q5_0 offset 4 length 1 max error 0
+Q5_0 offset 1 length 1 max error 0
+Q5_0 offset 0 length 2 max error 0
+Q5_0 offset 4 length 2 max error 0
+Q8_0 offset 0 length 1 max error 0
+Q8_0 offset 4 length 1 max error 0
+Q8_0 offset 1 length 1 max error 0
+Q8_0 offset 0 length 2 max error 0
+Q8_0 offset 4 length 2 max error 0
+ok
+test qwen2::startup::tests::both_hashes_gate_upload_and_take_priority_over_shader_failure ... ok
+test qwen2::startup::tests::bpe_vocabulary_and_control_handling_match ... ok
+test qwen2::startup::tests::failed_verification_drops_provisional_resources ... ok
+test qwen2::startup::tests::verification_covers_retained_and_discarded_bytes ... ok
+test qwen2::startup::tests::worker_seeks_leave_main_reader_unchanged ... ok
+test qwen2::tests::mask_respects_cached_prefix ... ok
+test qwen2::tests::metal_decode_matches_grouped_attention ... ok
+test qwen2::vocab::tests::greedy_ties_and_tail ... ok
+test qwen2::vocab::tests::roundtrip_q8_planes ... ok
+test qwen2::vocab::tests::vocab_matches_all_scores ... done short
+done code
+done context
+done other
+ok
+test qwen4::tests::non_linear_codes_and_half_scale_cover_both_nibbles ... ok
+test qwen4::tests::rejects_missing_inconsistent_and_corrupt_shards ... ok
+test qwen4::tests::same_size_writes_invalidate_index_and_checked_rows_on_each_shard ... ok
+test qwen4::tests::sparse_table_reads_beyond_four_gib ... ok
+test qwen4::tests::streamed_digest_matches_sha2_across_short_reads_and_chunk_boundaries ... ok
+test qwen4::tests::verifies_and_gathers_rows_in_any_order ... ok
+test split::tests::rejects_invalid_tensor_layouts ... ok
+test split::tests::rejects_truncated_or_invalid_headers_and_missing_tensor_bytes ... ok
+test split::tests::rejects_wrong_split_identity_or_impossible_totals ... ok
+test split::tests::second_shard_iq4_nl_uses_disk_rows_and_custom_alignment ... ok
+test tests::chat_matches_independent_token_fixtures ... single_add: 42 independently matched input IDs
+follow_up: 100 independently matched input IDs
+resumed_history: 66 independently matched input IDs
+unicode: 60 independently matched input IDs
+literal_markers: 70 independently matched input IDs
+empty_and_newlines: 23 independently matched input IDs
+ok
+test tests::chat_preserves_roles_and_literal_delimiters ... ok
+test tests::control_tokens_in_content_cannot_end_a_turn ... ok
+test tests::enforce_context_before_allocating ... ok
+test tests::missing_model_is_a_local_error ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 11.48s
+
+     Running tests/generation.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/generation-173f4d5f5c542a8e)
+
+running 4 tests
+test chat_exact_budget_overflow_and_history_recovery ... exact=4032+64, overflow=4033+64 before prefill, history=100 tokens retained, add=42/30
+ok
+test cpu_chat_polls_prefill_and_decode_and_recovers ... ok
+test generation_recovers_after_cancel_error_and_limit ... ok
+test verified_load_preserves_setup_errors_without_retrying ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.91s
+

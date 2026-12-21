@@ -1,0 +1,32 @@
+   Compiling medusa-engine v0.1.0 (/Volumes/MacHDEXT/Medusa-Engine-medusa3)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[70953]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2.00s
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa_engine-bc996c7e428902c8)
+
+running 1 test
+test cancellation::asynchronous_cancellation_and_recovery ... {"stage":"before_prefill","trial":1,"device":"cpu","delayMs":0.417,"settledMs":0.417,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":0,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"mid_prefill","trial":1,"device":"cpu","delayMs":1158.298,"settledMs":1158.298,"promptTokens":811,"generatedTokens":0,"inFlightInputTokens":128,"forwardsStartedAfterSignal":0,"chunksAfterSignal":0}
+{"stage":"first_sample","trial":1,"device":"cpu","delayMs":392.817,"settledMs":392.817,"promptTokens":42,"generatedTokens":1,"inFlightInputTokens":42,"forwardsStartedAfterSignal":0,"chunksAfterSignal":1}
+
+thread 'cancellation::asynchronous_cancellation_and_recovery' (41294677) panicked at src/cancellation.rs:220:13:
+assertion `left == right` failed: first_sample
+  left: Limit
+ right: Cancelled
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    cancellation::asynchronous_cancellation_and_recovery
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 5.95s
+
+error: test failed, to rerun pass `--lib`

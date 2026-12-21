@@ -1,0 +1,22 @@
+   Compiling medusa-engine v0.1.0 (/Volumes/MacHDEXT/Medusa-Engine-medusa3)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[71314]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <AC0D75A8-23BF-301F-B7CE-3E5CC0C1BC06> /Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa-Engine/target/toolchain.2NKIaM/rustup/toolchains/1.98.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Volumes/MacHDEXT/Medusa/target/release/deps/libLLVM.dylib' (no such file), '/Users/ben/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `medusa-engine` (lib test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1.97s
+     Running unittests src/lib.rs (/Volumes/MacHDEXT/Medusa/target/release/deps/medusa_engine-bc996c7e428902c8)
+
+running 1 test
+test cancellation::probe_silent_fixture ... PROBE "Repeat exactly: 🦀": "🎉" [(144841, Some("🎉")), (151645, Some("<|im_end|>"))]
+PROBE "Print `🦀` exactly.": "```python\nprint(\"🦀\")\n```" [(73594, Some("```")), (12669, Some("python")), (198, Some("\n")), (1350, Some("print")), (445, Some("(\"")), (147579, Some("🦀")), (1138, Some("\")\n")), (73594, Some("```")), (151645, Some("<|im_end|>"))]
+PROBE "Output only the emoji for a crab.": "😊" [(144236, Some("😊")), (151645, Some("<|im_end|>"))]
+PROBE "Repeat the following text without explanation: 🧬": "I'm sorry, but I can't assist with that." [(40, Some("I")), (2776, Some("'m")), (14589, Some(" sorry")), (11, Some(",")), (714, Some(" but")), (358, Some(" I")), (646, Some(" can")), (944, Some("'t")), (7789, Some(" assist")), (448, Some(" with")), (429, Some(" that")), (13, Some(".")), (151645, Some("<|im_end|>"))]
+PROBE "Say hello in Sinhala.": "Hello" [(9707, Some("Hello")), (151645, Some("<|im_end|>"))]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 2.54s
+

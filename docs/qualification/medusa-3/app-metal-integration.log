@@ -1,0 +1,15 @@
+test_cancel_before_first_token (__main__.Embedded) ... ok
+test_fullscreen_switch_to_embedded (__main__.Embedded) ... ok
+test_json_stream_and_limit (__main__.Embedded) ... ok
+test_no_http_fallback (__main__.Embedded) ... ok
+test_over_budget_recovery (__main__.Embedded) ... ok
+test_plain_stream_once (__main__.Embedded) ... ok
+test_rpc_switch_and_reject_unknown_model (__main__.Embedded) ... ok
+test_session_resume (__main__.Embedded) ... ok
+test_sigint (__main__.Embedded) ... ok
+test_terminal_cancel_and_recover (__main__.Embedded) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 22.576s
+
+OK

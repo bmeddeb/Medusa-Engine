@@ -1,0 +1,8 @@
+    Updating crates.io index
+    Updating git repository `https://github.com/bmeddeb/Medusa-Engine.git`
+From https://github.com/bmeddeb/Medusa-Engine
+ * [new ref]         181d579d58127a316c6da18b82e8b6fd629c45e0 -> refs/commit/181d579d58127a316c6da18b82e8b6fd629c45e0
+     Locking 1 package to latest Rust 1.88 compatible version
+      Adding medusa-engine v0.1.0 (https://github.com/bmeddeb/Medusa-Engine.git?rev=181d579d58127a316c6da18b82e8b6fd629c45e0#181d579d)
+    Removing medusa-engine v0.1.0 (https://github.com/bmeddeb/Medusa-Engine.git?rev=8854f88f681ea09ad81322fba0e639ecce3108cf#8854f88f)
+note: pass `--verbose` to see 30 unchanged dependencies behind latest
