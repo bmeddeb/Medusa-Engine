@@ -1,0 +1,90 @@
+{
+  "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)",
+  "engineRuntimeChanged": false,
+  "engineRuntimeCommit": "8854f88f681ea09ad81322fba0e639ecce3108cf",
+  "engineSourceSha256": {
+    "Cargo.lock": "93195ae963d502e3cac768cff8bcbf2736b647b7e8eef1e44acb9f368e589c87",
+    "Cargo.toml": "b6ab588ad847d69c56d3d3f79f83c77faed8ef95624e46e7a54783f55bf81286",
+    "scripts/chat_fixtures.py": "6153cdf4154db4bf1713b4343d1dc736b5f83c65fcc9212e0ee95df1fea1feb8",
+    "src/lib.rs": "40cd9784781323e49dbfdf74ce181921509daf7cd534fbe5ef43e501ba609649",
+    "src/tests.rs": "2a99b0cd69f6a2bc4e3c6a17d542cfb085f1763c413516eb72c7edaa476ec9da",
+    "tests/fixtures/chat_cases.json": "74e528a6ee2b609a11a627b8b4f932d5f96268755de86c714a7f8807596845d1",
+    "tests/fixtures/chat_tokens.provenance.json": "5359d20655e88293a7d2d106c11a3bbb9d1fcd45966fe503cdd2cc8d39edc09b",
+    "tests/fixtures/chat_tokens.rs": "594cb56b23fe9505825baf772d8be90cae78ae790494df865b380da331b00b89",
+    "tests/generation.rs": "3e586b56585bc76e22bb18f1d59a6dcb93d8062acc47f55ecb843b06e7c4a9ae"
+  },
+  "environment": {
+    "RAYON_NUM_THREADS": "4",
+    "TOKENIZERS_PARALLELISM": "false",
+    "cargo": "--offline --locked --release"
+  },
+  "executables": {
+    "app": {
+      "name": "medusa2-main-cpu",
+      "sha256": "14baba79dd90caff5b740e15c4328c11372d298954903e556d5ad01b4b2aa2ac"
+    },
+    "app-provider": {
+      "name": "medusa-bbed6c6d9c2d4df6",
+      "sha256": "c7086fd5605326210cb4e258a3a6d38f91c01dde13e192b53c21ee559059e2e7"
+    },
+    "cpu-generation": {
+      "name": "generation-90a68adea455d2cf",
+      "sha256": "d15434b3401eae014371f69e4ff4134083b7238c31436c7bb8d2d2b54da9bb2f"
+    },
+    "cpu-unit": {
+      "name": "medusa_engine-bc996c7e428902c8",
+      "sha256": "0caef112b10d54f05b4f52247ec5e427e0e09771dbee12df6feeba3b3980197d"
+    },
+    "metal-generation": {
+      "name": "generation-173f4d5f5c542a8e",
+      "sha256": "eafc459c6ac5549b604bdd85654a338c9a57f0a205457ceff415c3cca25aa5cb"
+    },
+    "metal-unit": {
+      "name": "medusa_engine-1f2f088895f5e5f1",
+      "sha256": "022f3d970a9c017d94c39d38fc4835ccb6815186433d6ceba7e5dec4f015b931"
+    }
+  },
+  "hardware": "Apple M5 Max",
+  "logsSha256": {
+    "app-build.log": "5d3a5cbdf81e44a3563f71359bb3a2944c744bb24845f792309cbdb724223ede",
+    "app-integration.log": "bd5a8df98396c70717ae44ed8ca44219f4d862ffc60e5356ffe77f0678855cb7",
+    "app-provider.log": "99fd981118b35f4527050aef1d54a49be7f790191fc29c8921490025e92799fc",
+    "chat-tokens-nfc.log": "6f550ca5897ba3888d21c60eb993781619c3a84637cab5ff1f60ad110c924a39",
+    "chat-tokens.log": "5dd80ffe3f956887183ea3f5e84b6e5b8ef02a69716c35b5aae8e76b7b0f67ac",
+    "clippy.log": "809c75a61af53dcf8d316f3ab2a8eb6e8e54aebffa67fa1686af9420dcfeaa6c",
+    "cpu-generation.log": "ff2fce92521279c9d49232b067c1a62763d6a60776afd21aa76355b54f715c71",
+    "cpu-unit.log": "f450897adf13fe9ed38d827d15c23e8ff83573ce8e12ee0278611809c0c2d1de",
+    "fixture-check.log": "270583a02381cb56a12a9a1be9d638f534a628d143bcb508b0870250686aa716",
+    "fixture-generation.log": "07cad0f2389929745aa7c521249ce8d86e26a53272d9cb840a1d6f09ad224192",
+    "metal-generation.log": "8a4c168449bb0a24ba66c7851049b0128c21e45c806b9b82ba46b457a5f2c505",
+    "metal-unit.log": "3d77eae37527bed300466e6d755e4c87d891913570f6e78a7e5aad11a52ec002"
+  },
+  "medusaCommit": "b02db9b925cc4250ca139be083cec3c49b92b1ca",
+  "medusaSourceSha256": {
+    "Cargo.lock": "903df8789a48d33c1c73a32a04356ae1ebaa9efbd04c3e6c679a25a4000a9a10",
+    "Cargo.toml": "77a1a01cd6c1ba9a2dda4530fac0894c9ec67458040205490cda54a1571964ae",
+    "src/provider/embedded.rs": "7030cfa8b99c5ad6945f8f50e3d2187ead71e3375a727cc34ed53e99fd955ef2",
+    "tests/embedded.py": "b36da3c320ca55b02232e8e0f9c02e444a7bc75cb3a4ba3ba627ce08032c86bd"
+  },
+  "notes": [
+    "Initial Unicode reference failed because llama.cpp vocabulary tokenization omitted NFC; independently applying the pinned tokenizer.json normalizer resolved it without engine changes.",
+    "rust-objcopy emitted missing libLLVM.dylib stripping warnings; compilation and execution succeeded. No stripped/archive/signing claim is made.",
+    "The new fixture and test files were uncommitted at execution; their exact hashes above identify the tested sources.",
+    "Medusa main was built in a clean detached worktree, without default features, using its unchanged engine pin."
+  ],
+  "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131",
+  "recordedAt": "2026-12-21T19:52:13.155110+00:00",
+  "results": {
+    "clippy": "passed",
+    "cpuGeneration": 4,
+    "cpuUnit": 19,
+    "independentCases": 6,
+    "independentTokenIds": 361,
+    "medusaIntegration": 4,
+    "medusaProvider": 2,
+    "metalStartupGeneration": 4,
+    "metalStartupUnit": 36
+  },
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)\nbinary: rustc\ncommit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea\ncommit-date: 2026-08-18\nhost: aarch64-apple-darwin\nrelease: 1.98.0\nLLVM version: 22.1.8",
+  "schema": 1
+}

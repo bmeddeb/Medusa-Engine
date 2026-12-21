@@ -1,0 +1,2 @@
+# Preserve the compiler and test output byte for byte.
+*.log -whitespace

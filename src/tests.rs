@@ -1,5 +1,64 @@
 use super::*;
 
+struct ChatFixture {
+    name: &'static str,
+    system: &'static str,
+    history: &'static [Message<'static>],
+    ids: &'static [u32],
+}
+
+include!("../tests/fixtures/chat_tokens.rs");
+
+#[test]
+#[ignore = "needs the pinned tokenizer; expected IDs come from llama.cpp, not this engine"]
+fn chat_matches_independent_token_fixtures() -> Result<()> {
+    let tok = tokenizer(Path::new("models/qwen-coder"))?;
+    for fixture in CHAT_FIXTURES {
+        let actual = chat_prompt(&tok, fixture.system, fixture.history)?;
+        assert_eq!(actual, fixture.ids, "{}", fixture.name);
+        // A resumed transcript owns its strings. Reconstituting borrowed turns
+        // must preserve every role and byte, including empty and Unicode text.
+        let owned: Vec<_> = fixture
+            .history
+            .iter()
+            .map(|m| match m {
+                Message::User(s) => (false, s.to_string()),
+                Message::Assistant(s) => (true, s.to_string()),
+            })
+            .collect();
+        let resumed: Vec<_> = owned
+            .iter()
+            .map(|(assistant, text)| {
+                if *assistant {
+                    Message::Assistant(text)
+                } else {
+                    Message::User(text)
+                }
+            })
+            .collect();
+        assert_eq!(
+            chat_prompt(&tok, fixture.system, &resumed)?,
+            fixture.ids,
+            "resumed {}",
+            fixture.name
+        );
+        assert!(check_budget(actual.len(), CONTEXT - fixture.ids.len()).is_ok());
+        assert!(check_budget(actual.len(), CONTEXT - fixture.ids.len() + 1).is_err());
+        if fixture.name == "single_add" {
+            let Message::User(text) = fixture.history[0] else {
+                panic!("single-turn fixture")
+            };
+            assert_eq!(prompt(&tok, fixture.system, text)?, fixture.ids);
+        }
+        eprintln!(
+            "{}: {} independently matched input IDs",
+            fixture.name,
+            actual.len()
+        );
+    }
+    Ok(())
+}
+
 #[test]
 fn enforce_context_before_allocating() {
     assert!(check_budget(CONTEXT - 1, 1).is_ok());
